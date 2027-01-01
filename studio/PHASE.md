@@ -13,7 +13,7 @@ The lead thread writes it from the Brief's gate 2 row: eight looping levels, tit
 - https://purple-thread.vercel.app is live. It changes only when a gate passes.
 - `levels/level_1.tres` speeds up every wave and never ends. Gate 2 splits it into levels and laps. A miss drops the pace back two waves.
 - `game.gd` starts in `ASLEEP`, then `READY`. The title screen takes their place. The first tap still has to wake the sound.
-- A lifted palm counts as a tap, so menus need to cope with a stray one.
+- Any finger or palm that lands counts as a tap (`scripts/touch.gd`), so menus and the pause button need to cope with a stray one.
 - Leaving the game doesn't pause it yet. The Brief tests that at gate 2.
 - Ask at the playtest what gate 1 left open, listed in [PLAYTESTS.md](PLAYTESTS.md).
 
