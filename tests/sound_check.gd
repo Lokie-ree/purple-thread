@@ -26,7 +26,7 @@ func _ready() -> void:
 	robot.let_go()
 	robot.queue_free()
 	game.bucket.width = 0.0
-	game.bucket.forgiveness = -1.0
+	game.bucket.forgiveness = -1000.0
 	while game.state != Game.State.OVER:
 		await get_tree().physics_frame
 	await wait(0.1)

@@ -3,6 +3,8 @@ extends Check
 ## input, and never once faster than the bucket can go.
 
 const WAVES: int = 24
+## Different bomber paths for each input.
+const PATHS: int = 2
 
 
 func _ready() -> void:
@@ -10,9 +12,12 @@ func _ready() -> void:
 	var asked: PackedStringArray = OS.get_cmdline_user_args()
 	await new_game()
 	_read_numbers()
+	var seed_number: int = 1
 	for device: String in ["touch", "keys", "stick"] as Array[String]:
 		if asked.is_empty() or device in asked:
-			await _play(device, WAVES)
+			for path: int in PATHS:
+				await _play(device, WAVES, seed_number + path)
+		seed_number += PATHS
 	finish("CATCH")
 
 
@@ -28,8 +33,8 @@ func _read_numbers() -> void:
 	expect(slower, "the bomber is slower than the bucket on every wave up to 200")
 
 
-func _play(device: String, waves: int) -> void:
-	await new_game(waves)
+func _play(device: String, waves: int, seed_number: int) -> void:
+	await new_game(seed_number)
 	var caught: Array[int] = [0, 0]
 	var missed: Array[int] = [0]
 	game.caught.connect(func(_at: Vector2, streak: int, _points: int) -> void: caught[0 if streak > 0 else 1] += 1)

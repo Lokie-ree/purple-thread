@@ -59,7 +59,9 @@ func _goal() -> float:
 	return game.bucket.position.x if _seen.is_empty() else _seen[-1]
 
 
+## Hands off for good, so no key stays down for the next game.
 func let_go() -> void:
+	set_physics_process(false)
 	match device:
 		"touch": _finger(false)
 		"keys": _press(0)
