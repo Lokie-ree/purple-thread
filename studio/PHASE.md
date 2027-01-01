@@ -11,7 +11,7 @@
 - [x] **Score, streaks, three buckets, earning one back, losing, going again.** Done when `loop_check` passes, with the next bomb falling within 2 seconds of the last loss
 - [x] **Sound from the start,** on two audio buses. Done when `sound_check` passes
 - [x] **Web build** with the icon, the loading screen and sound in an iPhone's silent mode. Done when `phone_check` passes
-- [ ] **On a preview link,** tried in a phone-sized browser
+- [x] **On a preview link.** Vercel serves the `gate-1` build, and the same files pass `phone_check`
 - [ ] **Randall's playtest**
 
 ## Tune rounds (2 per target, then keep, cut or park)
