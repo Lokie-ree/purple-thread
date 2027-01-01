@@ -124,6 +124,7 @@ func mouth_y() -> float:
 
 func _physics_process(delta: float) -> void:
 	if state == State.ASLEEP:
+		Touch.take_drag()  # a slide before the first tap isn't saved up
 		if Input.is_action_just_pressed("confirm"):
 			state = State.READY
 			woke.emit()
@@ -184,7 +185,7 @@ func _play(delta: float) -> void:
 		bomb.fallen += delta / level.fall_time(wave)
 		_place(bomb)
 		var below: float = bomb.position.y - mouth_y()
-		if below >= 0.0 and below <= bucket.height and bucket.catches(bomb.position.x):
+		if bucket.catches(bomb.position):
 			_catch(bomb)
 		elif below >= ground_below:
 			_miss(bomb)

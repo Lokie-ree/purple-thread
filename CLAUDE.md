@@ -64,11 +64,11 @@ godot --headless --fixed-fps 120 --path . res://tests/slide_check.tscn
 | `loop_check` (misses, buckets, losing, going again) | `scripts/game.gd` | `LOOP CHECK PASSED` |
 | `sound_check` | `scripts/sfx.gd` or the audio buses | `SOUND CHECK PASSED` |
 
-`catch_check` takes about a minute and a half. Add `-- touch`, `-- keys` or `-- stick` to run one part, and run the three at once.
+`catch_check` plays two bomber paths on each input, about a minute each. Add `-- touch`, `-- keys` or `-- stick` to run one part, and run the three at once.
 
 `players_report` isn't a pass or fail. It plays whole runs with a clumsy, a steady and a sharp scripted player, and prints how long each lasts.
 
-After an export, `node tests/phone_check.mjs` plays the web build in a phone-sized browser, from a subfolder.
+After an export, `node tests/phone_check.mjs` plays the web build in a phone-sized browser, from a subfolder. It fails if a tap, a drag, losing or going again stops working.
 
 ## Studio rules (how we work)
 Randall is the **Director** and makes every creative call. Claude works in three named hats and says which one is talking:

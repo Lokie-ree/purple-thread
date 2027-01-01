@@ -12,6 +12,7 @@
 - [x] **Sound from the start,** on two audio buses. Done when `sound_check` passes
 - [x] **Web build** with the icon, the loading screen and sound in an iPhone's silent mode. Done when `phone_check` passes
 - [x] **On a preview link.** Vercel serves the `gate-1` build, and the same files pass `phone_check`
+- [x] **An independent code review.** Its findings are fixed
 - [ ] **Randall's playtest**
 
 ## Tune rounds (2 per target, then keep, cut or park)
@@ -32,7 +33,7 @@
 ## To show at the gate
 - The calls marked "to confirm at the gate" in [DECISIONS.md](DECISIONS.md)
 - **Not tested:** any real phone, any real controller, how any of it feels. "One thumb is enough" can only be tested by hand
-- Scripted players last about 55 seconds (clumsy), 105 seconds (steady) and 4 minutes (sharp). How late they react is a guess until a person has played
+- Scripted players last a bit over a minute (clumsy), about 2 minutes (steady) and 4 minutes or more (sharp). How late they react is a guess until a person has played
 
 ## Passed gates
 - **Brief:** approved by Randall 2027-01-01

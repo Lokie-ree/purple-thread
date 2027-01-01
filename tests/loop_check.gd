@@ -9,6 +9,7 @@ func _ready() -> void:
 		await _lose_and_go_again(device)
 	await _score_and_streak()
 	await _earn_a_bucket()
+	await _late_save()
 	await _first_tap()
 	finish("LOOP")
 
@@ -34,7 +35,7 @@ func _lose_and_go_again(device: String) -> void:
 	_watch()
 	await confirm(device)
 	game.bucket.width = 0.0  # a bucket that can't catch
-	game.bucket.forgiveness = -1.0
+	game.bucket.forgiveness = -1000.0
 	await _until(func() -> bool: return _log.has("chain"))
 	var in_air: int = game.falling().size()
 	await _until(func() -> bool: return _log.has("lost"))
@@ -85,10 +86,30 @@ func _earn_a_bucket() -> void:
 	expect(game.bucket.count == 2, "%d points earn a bucket back" % game.bucket_cost)
 
 
+## Whatever looks like a bucket catches like one: slide under a bomb that's already level with the spares.
+func _late_save() -> void:
+	for spares: int in [2, 0] as Array[int]:
+		await new_game()
+		await confirm("keys")
+		game.bucket.count = spares + 1
+		game.bucket.put_at(36.0)
+		await _until(func() -> bool: return not game.falling().is_empty() and game.falling()[0].position.y > game.mouth_y() + 45.0)
+		game.bucket.put_at(game.falling()[0].position.x)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		expect((game.score > 0) == (spares > 0), "a bomb level with %d spares is %s" % [spares, "caught" if spares > 0 else "past saving"])
+
+
 func _first_tap() -> void:
 	await new_game()
 	game.state = Game.State.ASLEEP
+	var slide := InputEventScreenDrag.new()
+	slide.relative = Vector2(60.0, 0.0)
+	Input.parse_input_event(slide)
+	Input.flush_buffered_events()
 	await confirm("touch")
+	await wait(0.2)
+	expect(game.bucket.position.x == 180.0, "sliding before the first tap isn't saved up")
 	expect(game.state == Game.State.READY, "on a phone, the first tap only wakes the sound")
 	await confirm("touch")
 	expect(game.state == Game.State.BREATH, "and the second one begins")

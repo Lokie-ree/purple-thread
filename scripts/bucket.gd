@@ -16,9 +16,12 @@ extends Node2D
 @export var height: float = 26.0
 ## Share of the mouth that counts as the center.
 @export_range(0.1, 1.0, 0.01) var center_share: float = 0.333
-## Extra reach past each rim, because a bomb is wider than a point.
-@export var forgiveness: float = 5.0
+## Extra reach past each rim. A bomb is 11 from middle to edge, so if it looks like it touches, it counts.
+@export var forgiveness: float = 11.0
 @export var spare_gap: float = 7.0
+## How big a spare is, next to the bucket on top.
+@export_range(0.1, 1.0, 0.05) var spare_width: float = 0.8
+@export_range(0.1, 1.0, 0.05) var spare_height: float = 0.55
 
 @export_group("Colors")
 @export var body: Color = Color("c9c2b0")
@@ -63,9 +66,19 @@ func step(delta: float) -> void:
 	_thumb_goal = position.x
 
 
-## Would a bomb at this x go in?
-func catches(x: float) -> bool:
-	return absf(x - position.x) <= width / 2.0 + forgiveness
+## Would a bomb here go in? Whatever looks like a bucket catches like one, so a late slide into the spares still
+## saves it.
+func catches(at: Vector2) -> bool:
+	var below: float = at.y - position.y
+	if below < 0.0 or below > _spare_top(count - 1) - spare_gap:
+		return false
+	var wide: float = width if below <= height else width * spare_width
+	return absf(at.x - position.x) <= wide / 2.0 + forgiveness
+
+
+## How far under the mouth a spare starts. The first spare is number 0.
+func _spare_top(number: int) -> float:
+	return height + spare_gap + number * (height * spare_height + spare_gap)
 
 
 func is_center(x: float) -> bool:
@@ -78,8 +91,7 @@ func _inside(x: float) -> float:
 
 func _draw() -> void:
 	for i: int in count - 1:
-		var top: float = height + spare_gap + i * (height * 0.55 + spare_gap)
-		_draw_bucket(top, width * 0.8, height * 0.55, spare)
+		_draw_bucket(_spare_top(i), width * spare_width, height * spare_height, spare)
 	if count > 0:
 		_draw_bucket(0.0, width, height, body)
 		draw_rect(Rect2(-width / 2.0 + 4.0, 0.0, width - 8.0, 4.0), inside)

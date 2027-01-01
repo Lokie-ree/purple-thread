@@ -45,19 +45,44 @@ await page.screenshot({ path: `${shots}/2_first_tap.png` });
 const { width, height } = page.viewportSize();
 const finger = await page.context().newCDPSession(page);
 const touch = (type, x) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: height * 0.85 }] });
+// Where the bucket is, in page pixels, found by its color in a screenshot. null if it isn't there at full brightness.
+const bucketAt = async () => {
+	const picture = (await page.screenshot({ scale: 'css' })).toString('base64');
+	return page.evaluate(async (data) => {
+		const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+		const canvas = new OffscreenCanvas(image.width, image.height);
+		const pen = canvas.getContext('2d');
+		pen.drawImage(image, 0, 0);
+		const pixels = pen.getImageData(0, 0, image.width, image.height).data;
+		let sum = 0, count = 0;
+		for (let i = 0; i < pixels.length; i += 4) {
+			if (Math.abs(pixels[i] - 201) + Math.abs(pixels[i + 1] - 194) + Math.abs(pixels[i + 2] - 176) < 9) { sum += (i / 4) % image.width; count++; }
+		}
+		return count > 200 ? sum / count : null;
+	}, picture);
+};
 const tap = async () => { await touch('touchStart', width / 2); await page.waitForTimeout(60); await touch('touchEnd'); await page.waitForTimeout(500); };
 expect(before === 'LOADED suspended', `the sound is asleep before the first tap (${before})`);
 await tap();
 expect(await page.evaluate(() => window.gameAudio?.state === 'running'), 'the first tap wakes it');
 await page.screenshot({ path: `${shots}/3_ready.png` });
 await tap();
+const start = await bucketAt();
 await touch('touchStart', width / 2);
 for (let i = 1; i <= 10; i++) { await touch('touchMove', width / 2 + i * 8); await page.waitForTimeout(30); }
 await page.waitForTimeout(700);
 await page.screenshot({ path: `${shots}/4_playing.png` });
+const moved = (await bucketAt()) - start;
 await touch('touchEnd');
-await page.waitForTimeout(16000);
-await page.screenshot({ path: `${shots}/5_later.png` });
+expect(Math.abs(moved - 80 * 1.4) < 12, `a drag of 80 slides the bucket about 112 (${moved.toFixed(0)})`);
+// Left alone at one side, the bucket misses until the game is lost. That screen dims everything behind it.
+let lost = false;
+for (let i = 0; i < 40 && !lost; i++) { await page.waitForTimeout(1000); lost = (await bucketAt()) === null; }
+await page.screenshot({ path: `${shots}/5_lost.png` });
+expect(lost, 'missing three times ends the game');
+await page.waitForTimeout(500);
+await tap();
+expect((await bucketAt()) !== null, 'and a tap starts again');
 const manifest = await page.evaluate(async () => {
 	const link = document.querySelector('link[rel=manifest]').href;
 	const data = await (await fetch(link)).json();

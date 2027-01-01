@@ -7,6 +7,7 @@ func _ready() -> void:
 		for way: int in [1, -1] as Array[int]:
 			await _measure(device, way)
 	await _small_moves()
+	await _second_finger()
 	finish("SLIDE")
 
 
@@ -94,3 +95,29 @@ func _small_moves() -> void:
 	await wait(0.05)
 	expect(absf((bucket.position.x - before) / 0.05 - 300.0) < 60.0, "stick: half a push is about half speed (%.0f of 600)" % ((bucket.position.x - before) / 0.05))
 	_push("stick", 0)
+
+
+## A palm or a second thumb brushes the glass and lifts, while the first thumb keeps steering.
+func _second_finger() -> void:
+	await new_game()
+	_push("touch", 1)
+	await wait(1.0)
+	game.bucket.put_at(180.0)
+	_touch(1, true)
+	_drag(10.0)
+	await wait(0.1)
+	expect(absf(game.bucket.position.x - 194.0) < 0.5, "touch: the first thumb still steers under a resting palm (at %.1f)" % game.bucket.position.x)
+	_touch(1, false)
+	_drag(10.0)
+	await wait(0.1)
+	expect(absf(game.bucket.position.x - 208.0) < 0.5, "touch: and after the palm lifts (at %.1f)" % game.bucket.position.x)
+	_push("touch", 0)
+
+
+func _touch(finger: int, down: bool) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.index = finger
+	touch.position = Vector2(300.0, 600.0)
+	touch.pressed = down
+	Input.parse_input_event(touch)
+	Input.flush_buffered_events()
