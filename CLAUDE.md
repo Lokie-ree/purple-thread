@@ -33,6 +33,7 @@ Tiny 2D Godot arcade game: slide a bucket, catch the falling bombs. The design s
 - `scripts/game.gd` is the referee. It moves the bucket, the bomber and the bombs in a fixed order, decides what counts as a catch, and sends signals (`caught`, `chain_started`, `bomb_blew`...). `scripts/feel.gd` listens and does every burst, shake and sound, so feel work never touches the rules.
 - **The fairness rule:** every bomb in a wave has the same fall time, and the bomber is never faster than the bucket. `LevelData` holds the numbers and `catch_check` proves it.
 - Positions are inside `Field`, the upright play area. It is always 360 wide and as tall as the screen. Fall time is in seconds, so a taller phone is not an easier game.
+- Never use a drag event's `relative`. With two fingers down, Godot's web build can measure it from the wrong finger. `scripts/touch.gd` keeps each finger's last place instead, and `phone_check` tests it in a real browser.
 - The clock counts fixed steps, 120 a second, never screen frames.
 - Autoloads: `Touch` (fingers) and `Sfx` (every sound, by name, made in code by `scripts/tone.gd`).
 - Sound goes through two audio buses, `Music` and `Effects`, in `default_bus_layout.tres`. Every new sound picks one. Don't put bus effects such as reverb on them: the web build plays sounds as samples, which skip bus effects.
