@@ -11,6 +11,7 @@ Newest first. Don't re-open a logged decision unless Randall asks. Calls by Clau
 | 2027-01-01 | 5 center catches in a row double the points, up to 4 times. A bucket comes back at 5,000 points, then 15,000, then 30,000 | Streaks are what a strong player chases. Each bucket costs more, so a long run still ends | Claude, to confirm at the gate |
 | 2027-01-01 | Spare buckets ride under the one you slide | You see what's left without looking away | Claude, to confirm at the gate |
 | 2027-01-01 | No saved best yet | The Brief puts it with the end screen, in gate 2 | Claude, to confirm at the gate |
+| 2027-01-01 | The repo is on Vercel. `vercel.json` holds the build settings, so nothing depends on the dashboard's Framework Preset | Every playtest gets a preview link, and the settings travel with the repo | Randall connected it |
 | 2027-01-01 | No controller playtest this time. Tests cover it | No controller trouble in the earlier games | Randall |
 | 2027-01-01 | Each new game strengthens something from the earlier ones, such as controls or phone support | What one game learns should reach the rest | Randall |
 | 2027-01-01 | **The Brief is approved,** and its Features are locked | | Randall |
