@@ -102,11 +102,15 @@ func _late_save() -> void:
 
 func _first_tap() -> void:
 	await new_game()
-	game.state = Game.State.ASLEEP
-	var slide := InputEventScreenDrag.new()
-	slide.relative = Vector2(60.0, 0.0)
-	Input.parse_input_event(slide)
-	Input.flush_buffered_events()
+	# Slide while it's asleep, then tap.
+	var robot := Robot.new()
+	robot.game = game
+	game.add_child(robot)
+	robot.set_physics_process(false)
+	await wait(0.1)
+	game.state = Game.State.ASLEEP  # putting its thumb down was a tap
+	robot._drag(60.0)
+	robot.let_go()
 	await confirm("touch")
 	await wait(0.2)
 	expect(game.bucket.position.x == 180.0, "sliding before the first tap isn't saved up")

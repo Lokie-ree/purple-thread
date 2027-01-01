@@ -2,6 +2,10 @@ extends Check
 ## Measures the bucket on every input: the same top speed, both ways, and no faster however hard you flick.
 
 
+## Where the steering thumb is on the glass.
+var _thumb := Vector2(180.0, 500.0)
+
+
 func _ready() -> void:
 	for device: String in ["touch", "keys", "dpad", "stick"] as Array[String]:
 		for way: int in [1, -1] as Array[int]:
@@ -35,7 +39,7 @@ func _push(device: String, way: int) -> void:
 	match device:
 		"touch":
 			var touch := InputEventScreenTouch.new()
-			touch.position = Vector2(180.0, 500.0)
+			touch.position = _thumb * _window_scale()
 			touch.pressed = way != 0
 			Input.parse_input_event(touch)
 			if way != 0:
@@ -61,11 +65,17 @@ func _push(device: String, way: int) -> void:
 
 
 func _drag(distance: float) -> void:
+	_thumb.x += distance
 	var drag := InputEventScreenDrag.new()
-	drag.position = Vector2(180.0, 500.0)
-	drag.relative = Vector2(distance * get_viewport().get_screen_transform().get_scale().x, 0.0)
+	drag.position = _thumb * _window_scale()
+	# What Godot's web build can send with two fingers down. Nothing may trust it.
+	drag.relative = Vector2(-999.0, 0.0)
 	Input.parse_input_event(drag)
 	Input.flush_buffered_events()
+
+
+func _window_scale() -> Vector2:
+	return get_viewport().get_screen_transform().get_scale()
 
 
 func _small_moves() -> void:

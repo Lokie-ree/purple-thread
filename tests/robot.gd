@@ -19,6 +19,8 @@ var dice := RandomNumberGenerator.new()
 var _seen: Array[float] = []
 var _aims: Dictionary[int, float] = {}
 var _key: int = 0
+## Where its thumb is on the glass.
+var _thumb := Vector2(180.0, 500.0)
 
 
 func _ready() -> void:
@@ -72,16 +74,20 @@ func let_go() -> void:
 func _finger(down: bool) -> void:
 	var event := InputEventScreenTouch.new()
 	event.pressed = down
-	event.position = Vector2(180.0, 500.0)
+	event.position = _thumb * _window_scale()
 	Input.parse_input_event(event)
 
 
 func _drag(distance: float) -> void:
+	_thumb.x += distance
 	var event := InputEventScreenDrag.new()
-	event.position = Vector2(180.0, 500.0)
-	# Events arrive in window pixels, and Godot turns them into game units on the way in.
-	event.relative = Vector2(distance * get_viewport().get_screen_transform().get_scale().x, 0.0)
+	event.position = _thumb * _window_scale()
 	Input.parse_input_event(event)
+
+
+## Events arrive in window pixels, and Godot turns them into game units on the way in.
+func _window_scale() -> Vector2:
+	return get_viewport().get_screen_transform().get_scale()
 
 
 func _press(way: int) -> void:

@@ -75,6 +75,23 @@ await page.screenshot({ path: `${shots}/4_playing.png` });
 const moved = (await bucketAt()) - start;
 await touch('touchEnd');
 expect(Math.abs(moved - 80 * 1.4) < 12, `a drag of 80 slides the bucket about 112 (${moved.toFixed(0)})`);
+// A palm lands, rests and lifts while the thumb keeps steering. Only a real browser shows this: Godot's web build
+// measures a move from the wrong finger when two are down.
+const both = (type, points) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([id, x, y]) => ({ id, x, y: height * y })) });
+const steps = [];
+let from = await bucketAt();
+const settle = async () => { await page.waitForTimeout(400); const at = await bucketAt(); steps.push(Math.round(at - from)); from = at; };
+await both('touchStart', [[0, 200, 0.85]]);
+await both('touchMove', [[0, 180, 0.85]]);
+await settle();
+await both('touchStart', [[0, 180, 0.85], [1, 350, 0.95]]);
+await both('touchMove', [[0, 160, 0.85], [1, 350, 0.95]]);
+await settle();
+await both('touchEnd', [[1, 350, 0.95]]); // names the finger that lifts
+await both('touchMove', [[0, 140, 0.85]]);
+await settle();
+await both('touchEnd', []);
+expect(steps.every((step) => Math.abs(step + 28) < 6), `a thumb steers the same with a palm down and after it lifts: three drags of -20 each slide it about -28 (${steps})`);
 // Left alone at one side, the bucket misses until the game is lost. That screen dims everything behind it.
 let lost = false;
 for (let i = 0; i < 40 && !lost; i++) { await page.waitForTimeout(1000); lost = (await bucketAt()) === null; }
