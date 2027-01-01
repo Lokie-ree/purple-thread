@@ -1,0 +1,94 @@
+extends Check
+## Missing, the chain, three buckets, losing, going again, and earning a bucket back.
+
+var _log: Array[String] = []
+
+
+func _ready() -> void:
+	for device: String in ["touch", "keys", "stick"] as Array[String]:
+		await _lose_and_go_again(device)
+	await _score_and_streak()
+	await _earn_a_bucket()
+	await _first_tap()
+	finish("LOOP")
+
+
+func _watch() -> void:
+	_log.clear()
+	game.chain_started.connect(func(_at: Vector2) -> void: _log.append("chain"))
+	game.bomb_blew.connect(func(_at: Vector2) -> void: _log.append("blew"))
+	game.bucket_lost.connect(func(_left: int) -> void: _log.append("lost"))
+
+
+## Waits for something to be true, and says how many seconds that took.
+func _until(happened: Callable, longest: float = 30.0) -> float:
+	var steps: int = 0
+	while not happened.call() and steps < longest * 120.0:
+		await get_tree().physics_frame
+		steps += 1
+	return steps / 120.0
+
+
+func _lose_and_go_again(device: String) -> void:
+	await new_game()
+	_watch()
+	await confirm(device)
+	game.bucket.width = 0.0  # a bucket that can't catch
+	game.bucket.forgiveness = -1.0
+	await _until(func() -> bool: return _log.has("chain"))
+	var in_air: int = game.falling().size()
+	await _until(func() -> bool: return _log.has("lost"))
+	expect(_log.count("blew") == in_air and in_air > 1, "%s: a miss sets off all %d bombs on screen" % [device, in_air])
+	expect(game.bucket.count == 2 and game.falling().is_empty(), "%s: and costs one bucket" % device)
+	await _until(func() -> bool: return _log.count("lost") == 2)
+	# From the third bomb hitting the ground to the next bomb falling, pressing as soon as you can.
+	await _until(func() -> bool: return _log.count("chain") == 3)
+	var seconds: float = await _until(func() -> bool: return game.state == Game.State.OVER)
+	expect(game.bucket.count == 0, "%s: the third miss ends the game" % device)
+	await confirm(device)
+	expect(game.state == Game.State.OVER, "%s: a stray press right after losing doesn't skip the score" % device)
+	await wait(game.over_guard)
+	await confirm(device)
+	expect(game.state != Game.State.OVER and game.bucket.count == 3 and game.score == 0, "%s: one press starts again with three buckets" % device)
+	seconds += game.over_guard + 4.0 / 120.0 + await _until(func() -> bool: return not game.falling().is_empty())
+	expect(seconds <= 2.0, "%s: %.2f s from the last loss to the next bomb (2 at most)" % [device, seconds])
+
+
+func _score_and_streak() -> void:
+	await new_game()
+	await confirm("keys")
+	var points: Array[int] = []
+	var streaks: Array[int] = []
+	game.caught.connect(func(_at: Vector2, streak: int, gain: int) -> void:
+		points.append(gain)
+		streaks.append(streak))
+	# Under each bomb: six in the center, one at the edge, then the center again.
+	while points.size() < 8:
+		var list: Array[Bomb] = game.falling()
+		if not list.is_empty():
+			game.bucket.put_at(list[0].position.x + (25.0 if points.size() == 6 else 0.0))
+		await get_tree().physics_frame
+	expect(str(streaks) == "[1, 2, 3, 4, 5, 6, 0, 1]", "center catches build a streak, and an edge catch ends it: %s" % [streaks])
+	expect(str(points) == "[10, 10, 10, 10, 20, 20, 10, 10]", "a streak of 5 doubles the points: %s" % [points])
+
+
+func _earn_a_bucket() -> void:
+	await new_game()
+	await confirm("keys")
+	game.bucket.count = 1
+	game.score = game.bucket_cost - 10
+	await _until(func() -> bool:
+		var list: Array[Bomb] = game.falling()
+		if not list.is_empty():
+			game.bucket.put_at(list[0].position.x)
+		return game.score >= game.bucket_cost)
+	expect(game.bucket.count == 2, "%d points earn a bucket back" % game.bucket_cost)
+
+
+func _first_tap() -> void:
+	await new_game()
+	game.state = Game.State.ASLEEP
+	await confirm("touch")
+	expect(game.state == Game.State.READY, "on a phone, the first tap only wakes the sound")
+	await confirm("touch")
+	expect(game.state == Game.State.BREATH, "and the second one begins")
