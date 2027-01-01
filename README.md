@@ -2,7 +2,9 @@
 
 A tiny arcade game made in **Godot 4.7.2**. Slide your bucket, catch the falling bombs, and don't let one reach the ground.
 
-**Where it stands:** early. The first gate is being built: one level, with sliding, catching, sound, a score, losing and trying again, all in plain shapes. Menus, more levels, a leaderboard and the real look come later.
+**[Play it in your browser](https://purple-thread.vercel.app)**, on a phone or a computer. Turn the sound on.
+
+**Where it stands:** early. The first of five gates has passed: one level that keeps getting faster, with sliding, catching, sound, a score, losing and trying again, all in plain shapes. Menus, more levels, a leaderboard and the real look come later.
 
 ## Controls
 | | Touch | Keyboard | Controller |
@@ -32,6 +34,7 @@ You have three buckets, and a miss costs one. A big enough score earns one back.
 | [levels/level_1.tres](levels/level_1.tres) | The level's numbers. Open it in the Inspector |
 | [studio/PHASE.md](studio/PHASE.md) | What's being built now |
 | [studio/DECISIONS.md](studio/DECISIONS.md) | Every call, and why |
+| [studio/PLAYTESTS.md](studio/PLAYTESTS.md) | What happened each time it was played |
 | [CLAUDE.md](CLAUDE.md) | Code conventions and how to run the checks |
 
 The code is under the [MIT license](LICENSE). The name, characters, art and code are our own.

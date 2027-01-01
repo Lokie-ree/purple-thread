@@ -1,25 +1,27 @@
 # Purple Thread: current phase
 
-**Phase:** 2 of 5, Core slice. This is gate 1 of 5 in the Brief, Core loop
-**Started:** 2027-01-01 · **Playtests used:** 0 of 2
-**Gate to pass:** Randall plays it on an Android phone and says "pass". Only then does `gate-1` merge to `main`.
+**Phase:** 2 of 5, Core slice. Next is gate 2 of 5 in the Brief, Full game. Not started
+**Playtests used:** 0 of 2
+**Gate to pass:** Randall plays it and says "pass". Only then does `gate-2` merge to `main`.
 **Rule:** only what's on this list. New ideas go to the parking lot in the [Game Brief](../GAME_BRIEF.md).
 
 ## This phase's list
-- [x] **The bucket slides** on touch, keys and controller. Done when `slide_check` measures the same top speed on all of them
-- [x] **One level,** wave after wave, each a step faster. Done when `catch_check` catches every bomb in 24 waves on all three
-- [x] **Score, streaks, three buckets, earning one back, losing, going again.** Done when `loop_check` passes, with the next bomb falling within 2 seconds of the last loss
-- [x] **Sound from the start,** on two audio buses. Done when `sound_check` passes
-- [x] **Web build** with the icon, the loading screen and sound in an iPhone's silent mode. Done when `phone_check` passes
-- [x] **On a preview link.** Vercel serves the `gate-1` build, and the same files pass `phone_check`
-- [x] **An independent code review.** Its findings are fixed
-- [ ] **Randall's playtest**
+The lead thread writes it from the Brief's gate 2 row: eight looping levels, title, pause, settings, end screen with a saved best, and the live leaderboard. A small leaderboard test on a real phone comes before the full board.
+
+## Start here
+- Branch `gate-2` from `main`. Vercel gives it its own preview link. Branches that start with `claude/` get none.
+- https://purple-thread.vercel.app is live. It changes only when a gate passes.
+- `levels/level_1.tres` speeds up every wave and never ends. Gate 2 splits it into levels and laps. A miss drops the pace back two waves.
+- `game.gd` starts in `ASLEEP`, then `READY`. The title screen takes their place. The first tap still has to wake the sound.
+- A lifted palm counts as a tap, so menus need to cope with a stray one.
+- Leaving the game doesn't pause it yet. The Brief tests that at gate 2.
+- Ask at the playtest what gate 1 left open, listed in [PLAYTESTS.md](PLAYTESTS.md).
 
 ## Tune rounds (2 per target, then keep, cut or park)
 | Target | Rounds used | Status |
 | --- | --- | --- |
-| How the slide feels under a thumb | 0 | Thumb gain 1.4. Waiting for the playtest |
-| How fast it gets hard | 0 | Waiting for the playtest |
+| How the slide feels under a thumb | 0 | Keep. Thumb gain 1.4 |
+| How fast it gets hard | 0 | Keep |
 
 ## Learning goals
 | Godot concept | Planned for | Seen working in |
@@ -32,11 +34,10 @@
 
 ## To show at the gate
 - The calls marked "to confirm at the gate" in [DECISIONS.md](DECISIONS.md)
-- **Not tested:** any real phone, any real controller, how any of it feels. "One thumb is enough" can only be tested by hand
-- Scripted players last a bit over a minute (clumsy), about 2 minutes (steady) and 4 minutes or more (sharp). How late they react is a guess until a person has played
 
 ## Passed gates
 - **Brief:** approved by Randall 2027-01-01
+- **Gate 1, Core loop:** passed by Randall 2027-01-01, on the first playtest
 
 ## Done checklist (whole game, checked in Finish)
 - [ ] The Question has a written answer, or its test is ready to run

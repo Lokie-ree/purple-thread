@@ -66,17 +66,9 @@ expect(before === 'LOADED suspended', `the sound is asleep before the first tap 
 await tap();
 expect(await page.evaluate(() => window.gameAudio?.state === 'running'), 'the first tap wakes it');
 await page.screenshot({ path: `${shots}/3_ready.png` });
-await tap();
-const start = await bucketAt();
-await touch('touchStart', width / 2);
-for (let i = 1; i <= 10; i++) { await touch('touchMove', width / 2 + i * 8); await page.waitForTimeout(30); }
-await page.waitForTimeout(700);
-await page.screenshot({ path: `${shots}/4_playing.png` });
-const moved = (await bucketAt()) - start;
-await touch('touchEnd');
-expect(Math.abs(moved - 80 * 1.4) < 12, `a drag of 80 slides the bucket about 112 (${moved.toFixed(0)})`);
 // A palm lands, rests and lifts while the thumb keeps steering. Only a real browser shows this: Godot's web build
 // measures a move from the wrong finger when two are down.
+// It runs before the game begins, because a blast shakes the picture and would spoil the measuring.
 const both = (type, points) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([id, x, y]) => ({ id, x, y: height * y })) });
 const steps = [];
 let from = await bucketAt();
@@ -92,6 +84,15 @@ await both('touchMove', [[0, 140, 0.85]]);
 await settle();
 await both('touchEnd', []);
 expect(steps.every((step) => Math.abs(step + 28) < 6), `a thumb steers the same with a palm down and after it lifts: three drags of -20 each slide it about -28 (${steps})`);
+await tap();
+const start = await bucketAt();
+await touch('touchStart', width / 2);
+for (let i = 1; i <= 10; i++) { await touch('touchMove', width / 2 + i * 8); await page.waitForTimeout(30); }
+await page.waitForTimeout(700);
+await page.screenshot({ path: `${shots}/4_playing.png` });
+const moved = (await bucketAt()) - start;
+await touch('touchEnd');
+expect(Math.abs(moved - 80 * 1.4) < 12, `a drag of 80 slides the bucket about 112 (${moved.toFixed(0)})`);
 // Left alone at one side, the bucket misses until the game is lost. That screen dims everything behind it.
 let lost = false;
 for (let i = 0; i < 40 && !lost; i++) { await page.waitForTimeout(1000); lost = (await bucketAt()) === null; }
