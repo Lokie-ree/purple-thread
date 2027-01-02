@@ -4,15 +4,21 @@ A tiny arcade game made in **Godot 4.7.2**. Slide your bucket, catch the falling
 
 **[Play it in your browser](https://purple-thread.vercel.app)**, on a phone or a computer. Turn the sound on.
 
-**Where it stands:** early. The first of five gates has passed: one level that keeps getting faster, with sliding, catching, sound, a score, losing and trying again, all in plain shapes. Menus, more levels, a leaderboard and the real look come later.
+**Where it stands:** the second of five gates. Eight levels make a lap, and the laps keep getting faster. There's a pause, volume settings, your best score, and a leaderboard for you and the people you know. It's all in plain shapes for now. The real look comes next.
 
 ## Controls
 | | Touch | Keyboard | Controller |
 | --- | --- | --- | --- |
 | Slide | Drag anywhere with one thumb | A/D or arrow keys | Left stick or D-pad |
-| Begin, go again | Tap | Enter or Space | A / Cross |
+| Pause | The two bars in the top corner | Esc | Start / Options |
+| Menus | Tap | Arrow keys, Enter, Esc | D-pad, A / Cross, B / Circle |
 
 You have three buckets, and a miss costs one. A big enough score earns one back. Catching a bomb in the middle of the bucket builds a streak, and a streak is worth more.
+
+## The leaderboard
+Every group has its own board. Make up a code, or use the one in the link you were sent, and pick a nickname of up to 12 letters. There are no accounts, and it never asks for your real name or email. Anyone who has a group's code can see its board, so share it with people you know.
+
+With no connection the game plays the same, and your best waits on your device until the board can be reached.
 
 ## Run it yourself
 1. Get [Godot 4.7.2](https://github.com/godotengine/godot/releases/tag/4.7.2-stable), the standard version. It's free.
@@ -31,7 +37,10 @@ You have three buckets, and a miss costs one. A big enough score earns one back.
 | --- | --- |
 | [GAME_BRIEF.md](GAME_BRIEF.md) | What the game is, and the rules it's built by |
 | [scripts/game.gd](scripts/game.gd) | The referee: catches, misses, score, and losing |
-| [levels/level_1.tres](levels/level_1.tres) | The level's numbers. Open it in the Inspector |
+| [levels/climb.tres](levels/climb.tres) | How the game gets harder, level by level. Open it in the Inspector |
+| [menus/menus.gd](menus/menus.gd) | Which screen is up, and pausing |
+| [scripts/board.gd](scripts/board.gd) | The game's side of the leaderboard |
+| [server/convex/board.ts](server/convex/board.ts) | The server's side, which runs on [Convex](https://convex.dev) |
 | [studio/PHASE.md](studio/PHASE.md) | What's being built now |
 | [studio/DECISIONS.md](studio/DECISIONS.md) | Every call, and why |
 | [studio/PLAYTESTS.md](studio/PLAYTESTS.md) | What happened each time it was played |

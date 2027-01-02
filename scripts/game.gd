@@ -7,6 +7,8 @@ extends Node2D
 
 signal wave_started(wave: int)
 signal wave_cleared(wave: int)
+## The next wave opens a new lap.
+signal lap_started(lap: int)
 ## streak is how many center catches in a row, this one included. 0 means it was an edge catch.
 signal caught(at: Vector2, streak: int, points: int)
 ## A bomb reached the ground. Every other bomb on screen goes off next, one bomb_blew each.
@@ -16,12 +18,17 @@ signal bucket_lost(left: int)
 signal bucket_earned(left: int)
 signal woke
 signal game_started
-signal game_lost(score: int)
+## is_best says whether this run is now the one the device remembers.
+signal game_lost(score: int, is_best: bool)
+## You just went past your old best, with bombs still falling.
+signal best_passed
+## Back to the title, with no run going.
+signal left
 signal score_changed(score: int)
 
 enum State {
 	ASLEEP,  ## Waiting for the first tap, which only wakes the sound.
-	READY,  ## Waiting for you to begin. You can already slide.
+	READY,  ## The title screen. You can already slide.
 	PLAYING,  ## Bombs are falling.
 	CHAIN,  ## You missed, and everything is going off.
 	BREATH,  ## A short rest before the next wave.
@@ -31,10 +38,10 @@ enum State {
 const BOMB: PackedScene = preload("res://scenes/bomb.tscn")
 const WIDTH: float = 360.0
 
-@export var level: LevelData
+@export var climb: Climb
 
 @export_group("Places")
-## How far down the bomber rolls.
+## How far down the bomber rolls. Under a notch, he and the score move down by the height of it.
 @export var bomber_down: float = 128.0
 ## Where a bomb leaves his hands, measured from him.
 @export var drop_below: float = 27.0
@@ -65,15 +72,20 @@ const WIDTH: float = 360.0
 @export var longest_chain: float = 0.5
 ## Still moment after the last one goes off.
 @export var chain_rest: float = 0.45
-## Presses don't count this soon after losing, so a stray tap can't skip the score.
-@export var over_guard: float = 0.35
-## How many waves the pace drops back after a miss, so the next one starts gently.
+## How many levels a miss sends you back, so the next one starts gently. Never out of the lap you're in.
 @export var ease_back: int = 2
 
 var state: State = State.READY
 var score: int = 0
+## Counts up forever. climb turns it into a lap and a climb.
 var wave: int = 1
+## The furthest wave of this run. A miss sends you back, but not this.
+var top_wave: int = 1
+## How long this run has lasted, in seconds.
+var seconds: float = 0.0
 var streak: int = 0
+## How much of the top of the screen is under a notch.
+var notch: float = 0.0
 ## The dice behind the bomber's path. Give it a seed to play the same game twice.
 var dice := RandomNumberGenerator.new()
 
@@ -83,6 +95,8 @@ var _drop_in: float = 0.0
 var _next_bucket_at: int = 0
 var _buckets_earned: int = 0
 var _chain_wait: float = 0.0
+## The best to beat in this run. 0 once you have, or when there wasn't one.
+var _to_beat: int = 0
 
 @onready var field: Node2D = %Field
 @onready var bucket: Bucket = %Bucket
@@ -107,15 +121,17 @@ func _ready() -> void:
 ## The play area is always 360 wide, in the middle, and as tall as the screen.
 func _arrange() -> void:
 	var view: Vector2 = get_viewport_rect().size
+	notch = Page.top_share() * view.y
 	field.position = Vector2((view.x - WIDTH) / 2.0, 0.0)
-	bomber.position.y = bomber_down
+	bomber.position.y = bomber_y()
 	bucket.position.y = mouth_y()
 	for node: Node2D in [field, bomber, bucket]:
 		node.reset_physics_interpolation()
-	if OS.has_feature("web"):
-		# The loading screen's bomb shrinks into the one in his hands, so tell the page how far that is from the middle.
-		var from_middle: float = ((bomber_down + drop_below) / view.y - 0.5) * 100.0
-		JavaScriptBridge.eval("document.documentElement.style.setProperty('--bomb-at', %f)" % from_middle, true)
+	Page.say_where_bomb_is(((bomber_y() + drop_below) / view.y - 0.5) * 100.0)
+
+
+func bomber_y() -> float:
+	return bomber_down + notch
 
 
 func mouth_y() -> float:
@@ -130,10 +146,9 @@ func _physics_process(delta: float) -> void:
 			woke.emit()
 		return
 	bucket.step(delta)
+	if is_running():
+		seconds += delta
 	match state:
-		State.READY:
-			if Input.is_action_just_pressed("confirm"):
-				_start_game()
 		State.PLAYING:
 			_play(delta)
 		State.CHAIN:
@@ -142,47 +157,68 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_start_wave()
-		State.OVER:
-			_timer -= delta
-			if _timer <= 0.0 and Input.is_action_just_pressed("confirm"):
-				_start_game()
 
 
-func _start_game() -> void:
+## True from the first wave to the last loss. Only then is there anything to pause.
+func is_running() -> bool:
+	return state in [State.PLAYING, State.CHAIN, State.BREATH]
+
+
+## The menus call this for Play and Play again.
+func start() -> void:
+	_clear()
 	score = 0
 	wave = 1
+	top_wave = 1
+	seconds = 0.0
 	streak = 0
+	_to_beat = Save.best_score
 	_buckets_earned = 0
 	_next_bucket_at = bucket_cost
-	bucket.count = buckets_at_start
-	bomber.holding = true
 	score_changed.emit(score)
 	game_started.emit()
 	_rest(first_breath)
 
 
-func _rest(seconds: float) -> void:
+## Back to the title. A run you leave early still counts if it's your best.
+func leave() -> void:
+	if is_running():
+		Save.keep_best(score, top_wave, int(seconds))
+	_clear()
+	state = State.READY
+	left.emit()
+
+
+func _clear() -> void:
+	for bomb: Bomb in falling():
+		bomb.queue_free()
+	bucket.count = buckets_at_start
+	bomber.holding = true
+
+
+func _rest(how_long: float) -> void:
 	state = State.BREATH
-	_timer = seconds
+	_timer = how_long
 
 
 func _start_wave() -> void:
 	state = State.PLAYING
-	_to_drop = level.bombs(wave)
+	_to_drop = climb.bombs(wave)
 	_drop_in = 0.0
+	top_wave = maxi(top_wave, wave)
 	wave_started.emit(wave)
 
 
 func _play(delta: float) -> void:
 	if _to_drop > 0:
-		bomber.step(delta, level.bomber_speed(wave))
+		bomber.step(delta, climb.bomber_speed(wave))
 		_drop_in -= delta
 		if _drop_in <= 0.0:
-			_drop_in += level.gap(wave)
+			_drop_in += climb.gap(wave)
 			_drop()
 	# The oldest bomb is the lowest, because they all fall at the same speed.
 	for bomb: Bomb in falling():
-		bomb.fallen += delta / level.fall_time(wave)
+		bomb.fallen += delta / climb.fall_time(wave)
 		_place(bomb)
 		var below: float = bomb.position.y - mouth_y()
 		if bucket.catches(bomb.position):
@@ -194,6 +230,8 @@ func _play(delta: float) -> void:
 		wave_cleared.emit(wave)
 		wave += 1
 		bomber.holding = true
+		if climb.level_of(wave) == 1:
+			lap_started.emit(climb.lap_of(wave))
 		_rest(breath)
 
 
@@ -223,7 +261,7 @@ func _drop() -> void:
 
 
 func _place(bomb: Bomb) -> void:
-	bomb.position.y = lerpf(bomber_down + drop_below, mouth_y(), bomb.fallen)
+	bomb.position.y = lerpf(bomber_y() + drop_below, mouth_y(), bomb.fallen)
 
 
 ## Points for the next catch, before counting the catch itself.
@@ -239,6 +277,9 @@ func _catch(bomb: Bomb) -> void:
 	score += points
 	score_changed.emit(score)
 	caught.emit(bomb.position, streak, points)
+	if _to_beat > 0 and score > _to_beat:
+		_to_beat = 0
+		best_passed.emit()
 	if score >= _next_bucket_at:
 		_buckets_earned += 1
 		_next_bucket_at += bucket_cost * (_buckets_earned + 1)
@@ -271,9 +312,8 @@ func _blow_up(delta: float) -> void:
 	bucket_lost.emit(bucket.count)
 	if bucket.count == 0:
 		state = State.OVER
-		_timer = over_guard
-		game_lost.emit(score)
+		game_lost.emit(score, Save.keep_best(score, top_wave, int(seconds)))
 		return
-	wave = maxi(wave - ease_back, 1)
+	wave = climb.after_miss(wave, ease_back)
 	bomber.holding = true
 	_rest(breath)

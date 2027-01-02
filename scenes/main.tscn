@@ -1,16 +1,21 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/game.gd" id="1"]
-[ext_resource type="Resource" path="res://levels/level_1.tres" id="2"]
+[ext_resource type="Resource" path="res://levels/climb.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/backdrop.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/bomber.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/bucket.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/feel.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="7"]
+[ext_resource type="PackedScene" path="res://menus/menus.tscn" id="8"]
+[ext_resource type="Script" path="res://scripts/pause_icon.gd" id="9"]
+
+[sub_resource type="RectangleShape2D" id="corner"]
+size = Vector2(64, 64)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
-level = ExtResource("2")
+climb = ExtResource("2")
 
 [node name="Backdrop" type="Node2D" parent="." node_paths=PackedStringArray("game")]
 script = ExtResource("3")
@@ -38,35 +43,55 @@ game = NodePath("../..")
 script = ExtResource("7")
 game = NodePath("..")
 
-[node name="Shade" type="ColorRect" parent="Hud"]
-unique_name_in_owner = true
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.03, 0.04, 0.07, 0.72)
-
 [node name="Score" type="Label" parent="Hud"]
 unique_name_in_owner = true
+visible = false
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 30.0
-offset_bottom = 70.0
+offset_top = 14.0
+offset_bottom = 50.0
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.93, 0.91, 0.86, 1)
 theme_override_font_sizes/font_size = 30
 text = "0"
 horizontal_alignment = 1
 
-[node name="Prompt" type="Label" parent="Hud"]
+[node name="Level" type="Label" parent="Hud"]
 unique_name_in_owner = true
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 50.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.56, 0.58, 0.65, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="News" type="Label" parent="Hud"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
 anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -100.0
-offset_bottom = 100.0
-theme_override_colors/font_color = Color(0.93, 0.91, 0.86, 1)
-theme_override_font_sizes/font_size = 24
+offset_top = -80.0
+offset_bottom = -20.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.914, 0.69, 1)
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="PauseSpot" type="TouchScreenButton" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+shape = SubResource("corner")
+action = "pause"
+visibility_mode = 1
+
+[node name="Icon" type="Node2D" parent="Hud/PauseSpot"]
+script = ExtResource("9")
+
+[node name="Menus" parent="." node_paths=PackedStringArray("game") instance=ExtResource("8")]
+game = NodePath("..")

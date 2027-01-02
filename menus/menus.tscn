@@ -1,0 +1,564 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://menus/theme.tres" id="theme"]
+[ext_resource type="Script" path="res://menus/menus.gd" id="menus"]
+[ext_resource type="Script" path="res://menus/title.gd" id="title"]
+[ext_resource type="Script" path="res://menus/pause.gd" id="pause"]
+[ext_resource type="Script" path="res://menus/settings.gd" id="settings"]
+[ext_resource type="Script" path="res://menus/over.gd" id="over"]
+[ext_resource type="Script" path="res://menus/standings.gd" id="standings"]
+[ext_resource type="Script" path="res://menus/sign.gd" id="sign"]
+
+[node name="Menus" type="CanvasLayer"]
+layer = 2
+process_mode = 3
+script = ExtResource("menus")
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.04, 0.07, 0.95)
+
+[node name="GetReady" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -60.0
+offset_bottom = 60.0
+theme = ExtResource("theme")
+theme_override_font_sizes/font_size = 40
+text = "Ready"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Control" parent="." node_paths=PackedStringArray("first")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("title")
+first = NodePath("Column/Play")
+
+[node name="Column" type="VBoxContainer" parent="Title"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_right = 160.0
+offset_top = 172.0
+offset_bottom = -174.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="GameName" type="Label" parent="Title/Column"]
+layout_mode = 2
+theme_override_constants/line_spacing = -16
+theme_override_font_sizes/font_size = 54
+text = "Purple\nThread"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="TitleBest" type="Label" parent="Title/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Space_" type="Control" parent="Title/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Wake" type="Label" parent="Title/Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 126)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "Tap to wake the sound"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Play" type="Button" parent="Title/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_type_variation = &"BigButton"
+text = "Play"
+
+[node name="Pair" type="HBoxContainer" parent="Title/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleBoard" type="Button" parent="Title/Column/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Leaderboard"
+
+[node name="TitleSettings" type="Button" parent="Title/Column/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Settings"
+
+[node name="HomeScreen" type="Label" parent="Title"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_right = -20.0
+offset_top = -60.0
+offset_bottom = -14.0
+mouse_filter = 2
+theme_type_variation = &"Quiet"
+text = "For full screen: menu beside the address,\nShare, Add to Home Screen"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pause" type="Control" parent="." node_paths=PackedStringArray("first")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("pause")
+first = NodePath("Column/Resume")
+
+[node name="Column" type="VBoxContainer" parent="Pause"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_right = 160.0
+offset_top = 150.0
+offset_bottom = -130.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Paused" type="Label" parent="Pause/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "Paused"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="PauseScore" type="Label" parent="Pause/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Space_" type="Control" parent="Pause/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Resume" type="Button" parent="Pause/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_type_variation = &"BigButton"
+text = "Resume"
+
+[node name="PauseSettings" type="Button" parent="Pause/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "Settings"
+
+[node name="Quit" type="Button" parent="Pause/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "End this run"
+
+[node name="Settings" type="Control" parent="." node_paths=PackedStringArray("first")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("settings")
+first = NodePath("Column/Music")
+
+[node name="Column" type="VBoxContainer" parent="Settings"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_right = 160.0
+offset_top = 70.0
+offset_bottom = -40.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Settings/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Settings"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Gap1" type="Control" parent="Settings/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="MusicLabel" type="Label" parent="Settings/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Music"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Music" type="HSlider" parent="Settings/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+max_value = 10.0
+value = 8.0
+rounded = true
+
+[node name="EffectsLabel" type="Label" parent="Settings/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Effects"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Effects" type="HSlider" parent="Settings/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+max_value = 10.0
+value = 8.0
+rounded = true
+
+[node name="Gap2" type="Control" parent="Settings/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Name" type="Button" parent="Settings/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "Name"
+
+[node name="Group" type="Button" parent="Settings/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "Group"
+
+[node name="Gap3" type="Control" parent="Settings/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="SettingsBack" type="Button" parent="Settings/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "Back"
+
+[node name="Over" type="Control" parent="." node_paths=PackedStringArray("first")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("over")
+first = NodePath("Column/Again")
+
+[node name="Column" type="VBoxContainer" parent="Over"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_right = 160.0
+offset_top = 48.0
+offset_bottom = -36.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="YouScored" type="Label" parent="Over/Column"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "You scored"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Score" type="Label" parent="Over/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 56
+text = "0"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Run" type="Label" parent="Over/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Quiet"
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="OverBest" type="Label" parent="Over/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.914, 0.69, 1)
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Gap1" type="Control" parent="Over/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Near" type="VBoxContainer" parent="Over/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Gap" type="Label" parent="Over/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+theme_type_variation = &"Quiet"
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Gap2" type="Control" parent="Over/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Again" type="Button" parent="Over/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+theme_type_variation = &"BigButton"
+text = "Play again"
+
+[node name="OverPair" type="HBoxContainer" parent="Over/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="OverBoard" type="Button" parent="Over/Column/OverPair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Leaderboard"
+
+[node name="ToTitle" type="Button" parent="Over/Column/OverPair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Title"
+
+[node name="Standings" type="Control" parent="." node_paths=PackedStringArray("first")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("standings")
+first = NodePath("Column/StandingsBack")
+
+[node name="Column" type="VBoxContainer" parent="Standings"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_right = 160.0
+offset_top = 44.0
+offset_bottom = -30.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="GroupName" type="Label" parent="Standings/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Note" type="Label" parent="Standings/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+theme_type_variation = &"Quiet"
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Standings/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+scroll_deadzone = 8
+
+[node name="Rows" type="VBoxContainer" parent="Standings/Column/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="Invite" type="Button" parent="Standings/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Copy an invite link"
+
+[node name="StandingsBack" type="Button" parent="Standings/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "Back"
+
+[node name="Sign" type="Control" parent="." node_paths=PackedStringArray("first")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("sign")
+first = NodePath("Column/SignBack")
+
+[node name="Column" type="VBoxContainer" parent="Sign"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -172.0
+offset_right = 172.0
+offset_top = 60.0
+offset_bottom = -20.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="SignTitle" type="Label" parent="Sign/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="SignHint" type="Label" parent="Sign/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+autowrap_mode = 2
+theme_type_variation = &"Quiet"
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Typed" type="Label" parent="Sign/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.914, 0.69, 1)
+theme_override_font_sizes/font_size = 34
+text = ""
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Gap1" type="Control" parent="Sign/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Keys" type="VBoxContainer" parent="Sign/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LastRow" type="HBoxContainer" parent="Sign/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Space" type="Button" parent="Sign/Column/LastRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Key"
+text = "space"
+
+[node name="Erase" type="Button" parent="Sign/Column/LastRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Key"
+text = "erase"
+
+[node name="Ends" type="HBoxContainer" parent="Sign/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SignBack" type="Button" parent="Sign/Column/Ends"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Back"
+
+[node name="Done" type="Button" parent="Sign/Column/Ends"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BigButton"
+text = "Done"

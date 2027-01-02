@@ -33,4 +33,12 @@ func _ready() -> void:
 	expect(not Sfx._sizzle.playing, "and stops when nothing is falling")
 	for sound: String in ["begin", "beat", "off_beat", "center_0", "center_5", "step_up", "cleared", "blast", "bucket_lost", "lost"] as Array[String]:
 		expect(heard.has(sound), "heard %s (%d)" % [sound, heard.get(sound, 0)])
+	for bus: StringName in [Sfx.MUSIC, Sfx.EFFECTS] as Array[StringName]:
+		var index: int = AudioServer.get_bus_index(bus)
+		Sfx.set_volume(bus, 8)
+		expect(absf(AudioServer.get_bus_volume_db(index)) < 0.01 and not AudioServer.is_bus_mute(index), "%s at 8 sounds the way it was mixed" % bus)
+		Sfx.set_volume(bus, 4)
+		expect(absf(AudioServer.get_bus_volume_db(index) + 6.02) < 0.01, "at 4, half the wave, which is 6 decibels less")
+		Sfx.set_volume(bus, 0)
+		expect(AudioServer.is_bus_mute(index), "and at 0, silent")
 	finish("SOUND")

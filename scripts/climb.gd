@@ -1,18 +1,21 @@
-class_name LevelData
+class_name Climb
 extends Resource
-## The numbers behind one level, kept apart from the code that plays it, like a typed JSON config in a React app.
-## Open levels/level_1.tres in the Inspector to change them.
+## How the game gets harder, kept apart from the code that plays it, like a typed JSON config in a React app.
+## Open levels/climb.tres in the Inspector to change it.
 ##
-## A level sends wave after wave. Each one is a step faster, and after the last step it keeps creeping up, so
-## nobody reaches the end.
+## Eight levels make one lap, and then you start again at level 1, faster. The game counts waves, one per level,
+## and never stops: wave 11 is lap 2, level 3. Each lap opens gentler than the last one closed, so there's room to
+## breathe, and closes harder than any before it. Nobody reaches the end.
 
-@export_group("Steps")
-## How many waves it takes to get from the first numbers below to the last ones.
-@export var steps: int = 8
-## After the last step, each wave's fall time is this much of the one before it.
-@export_range(0.9, 1.0, 0.001) var creep: float = 0.975
+@export_group("Laps")
+@export var levels: int = 8
+## Each lap, every fall time is this much of the lap before.
+@export_range(0.5, 1.0, 0.001) var lap_fall: float = 0.817
 ## The fall time never gets shorter than this, in seconds.
 @export var shortest_fall: float = 0.55
+## How far up the climb lap 2 starts, where 0 is the first level and 1 is the last. Each lap after that starts this
+## much of the way from there to the top.
+@export_range(0.0, 1.0, 0.05) var lap_start: float = 0.5
 
 @export_group("Bombs")
 @export var first_bombs: int = 8
@@ -30,24 +33,42 @@ extends Resource
 @export var last_bomber: float = 1.62
 
 
+## 1 to 8.
+func level_of(wave: int) -> int:
+	return (wave - 1) % levels + 1
+
+
+## 1 the first time through, then 2, and so on.
+func lap_of(wave: int) -> int:
+	@warning_ignore("integer_division")
+	return (wave - 1) / levels + 1
+
+
 func bombs(wave: int) -> int:
-	return roundi(lerpf(first_bombs, last_bombs, _how_far(wave)))
+	return roundi(lerpf(first_bombs, last_bombs, how_far(wave)))
 
 
 ## Seconds between two bombs.
 func gap(wave: int) -> float:
-	return 1.0 / lerpf(first_rate, last_rate, _how_far(wave))
+	return 1.0 / lerpf(first_rate, last_rate, how_far(wave))
 
 
 func fall_time(wave: int) -> float:
-	var seconds: float = lerpf(first_fall, last_fall, _how_far(wave))
-	return maxf(seconds * pow(creep, maxi(wave - steps, 0)), shortest_fall)
+	var seconds: float = lerpf(first_fall, last_fall, how_far(wave))
+	return maxf(seconds * pow(lap_fall, lap_of(wave) - 1), shortest_fall)
 
 
 func bomber_speed(wave: int) -> float:
-	return lerpf(first_bomber, last_bomber, _how_far(wave))
+	return lerpf(first_bomber, last_bomber, how_far(wave))
 
 
-## 0 on the first wave, 1 from the last step on.
-func _how_far(wave: int) -> float:
-	return clampf(float(wave - 1) / maxi(steps - 1, 1), 0.0, 1.0)
+## How many levels back a miss sends you. Never out of this lap, because the lap before ended faster than this one
+## starts.
+func after_miss(wave: int, back: int) -> int:
+	return maxi(wave - back, wave - level_of(wave) + 1)
+
+
+## 0 at the first level, 1 at the last level of every lap.
+func how_far(wave: int) -> float:
+	var opens_at: float = 1.0 - pow(1.0 - lap_start, lap_of(wave) - 1)
+	return lerpf(opens_at, 1.0, float(level_of(wave) - 1) / maxi(levels - 1, 1))

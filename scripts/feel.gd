@@ -17,6 +17,8 @@ extends Node2D
 @export var center_ring: float = 40.0
 @export var blast_ring: float = 95.0
 @export var ring_life: float = 0.35
+## Rings when you pass your best.
+@export var best_rings: int = 3
 
 @export_group("Shake")
 ## How far the screen jumps, and how fast that dies down (per second).
@@ -48,7 +50,10 @@ func _ready() -> void:
 	game.wave_cleared.connect(_on_wave_cleared)
 	game.bucket_lost.connect(func(left: int) -> void: if left > 0: Sfx.play("bucket_lost"))
 	game.bucket_earned.connect(_on_bucket_earned)
-	game.game_lost.connect(func(_score: int) -> void: Sfx.play("lost"))
+	game.game_lost.connect(func(_score: int, _is_best: bool) -> void: Sfx.play("lost"))
+	game.best_passed.connect(_on_best_passed)
+	game.lap_started.connect(func(_lap: int) -> void: Sfx.play("lap"))
+	game.left.connect(_on_left)
 	game.game_started.connect(func() -> void: Sfx.play("begin"))
 	game.woke.connect(func() -> void: Sfx.play("begin"))
 
@@ -79,8 +84,8 @@ func _on_bomb_blew(at: Vector2) -> void:
 
 
 func _on_wave_started(wave: int) -> void:
-	var level: LevelData = game.level
-	var pace: float = inverse_lerp(level.first_rate, level.last_rate, 1.0 / level.gap(wave))
+	var climb: Climb = game.climb
+	var pace: float = inverse_lerp(climb.first_rate, climb.last_rate, 1.0 / climb.gap(wave))
 	Sfx.beat(lerpf(slow_beat, fast_beat, pace))
 
 
@@ -92,6 +97,18 @@ func _on_wave_cleared(_wave: int) -> void:
 func _on_bucket_earned(_left: int) -> void:
 	Sfx.play("bucket_back")
 	_ring(game.bucket.position, blast_ring, earned_color)
+
+
+func _on_best_passed() -> void:
+	Sfx.play("new_best")
+	for i: int in best_rings:
+		_ring(game.bucket.position, blast_ring * (1.0 + 0.5 * i), earned_color)
+
+
+## A run that ends early leaves its streak and its beat behind.
+func _on_left() -> void:
+	_multiplier = 1
+	Sfx.beat(0.0)
 
 
 func _process(delta: float) -> void:
