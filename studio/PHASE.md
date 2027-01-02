@@ -12,7 +12,8 @@
 - [x] New best: a sound, rings, and words on screen
 - [x] Leaderboard: group code, nickname, live rows, offline, and its server code
 - [ ] The server on Convex, and one call to it from a real phone
-- [ ] A separate review of the new code, and a short code tour
+- [x] A separate review of the new code. It found 12 problems, and all 12 are fixed
+- [ ] A short code tour
 - [ ] The web build on the preview link
 
 ## The Brief's rules to test at this gate

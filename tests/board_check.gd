@@ -20,6 +20,9 @@ func _ready() -> void:
 	await _offline()
 	await _new_phone()
 	await _other_group()
+	await _renamed_elsewhere()
+	await _invite()
+	await _enter_on_back()
 	finish("BOARD")
 
 
@@ -120,10 +123,46 @@ func _new_phone() -> void:
 	Save.load_all()
 	expect(await Board.join("PORCH", "FERN", false) == "taken", "a new phone can't take your name by accident")
 	expect(await Board.join("PORCH", "FERN", true) == "ok" and Save.best_score == 2500, "but 'That's me' brings your best back")
-	expect(await Board.join("PORCH", "FERNY", false) == "ok", "changing your name works")
-	expect(str(_names()) == '["FERNY 2500", "ROSE 1500"]', "and moves your score: %s" % [_names()])
+	expect(await Board.join("PORCH", "FERNY", false) == "ok", "and it can pick another name")
+	expect(_names().has("FERNY 2500") and _names().has("FERN 2500"), "which leaves the first one alone, because another device made it: %s" % [_names()])
 
 
 func _other_group() -> void:
 	expect(await Board.join("ATTIC", "FERNY", false) == "ok" and str(_names()) == '["FERNY 2500"]', "another group is a different board: %s" % [_names()])
 	expect(Board.tidy_group("po-rch 7!") == "PORCH7", "a messy code in a link is tidied")
+
+
+## Another device changed the name you both use.
+func _renamed_elsewhere() -> void:
+	Save.nickname = "GONE"
+	menus()._only("Title")
+	menus().open("Standings")
+	expect(await _until(func() -> bool: return menus().top() is SignScreen), "a name that's gone from the board asks you to join again")
+	menus().go_back()
+	expect(menus().top().name == "Title" and not Save.joined, "and Back leaves, instead of going in circles")
+
+
+func _invite() -> void:
+	Board.accept_invite("porch")
+	expect(Save.group == "PORCH", "an invite link puts you in its group")
+	Save.group = "ATTIC"
+	Board.accept_invite("porch")
+	expect(Save.group == "ATTIC", "opening the same link again doesn't undo a change you made")
+
+
+## Arrow to Back, then press Enter. It goes back, and doesn't sign you up.
+func _enter_on_back() -> void:
+	menus().open("Sign")
+	_sign()._typed = "FERN"
+	_sign()._show_typed()
+	(_sign().get_node("%SignBack") as Button).grab_focus()
+	for code: Key in [KEY_RIGHT, KEY_LEFT, KEY_ENTER] as Array[Key]:
+		for down: bool in [true, false] as Array[bool]:
+			var key := InputEventKey.new()
+			key.keycode = code
+			key.physical_keycode = code
+			key.pressed = down
+			Input.parse_input_event(key)
+			Input.flush_buffered_events()
+			await get_tree().process_frame
+	expect(menus().top().name == "Title" and not Save.joined, "Enter on Back goes back")

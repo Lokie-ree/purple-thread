@@ -29,7 +29,7 @@ func _ready() -> void:
 	game.game_started.connect(_on_started)
 	game.game_lost.connect(func(_points: int, _is_best: bool) -> void: _show_all(false))
 	game.left.connect(_show_all.bind(false))
-	get_viewport().size_changed.connect(_fit)
+	game.arranged.connect(_fit)
 	await game.ready
 	_fit()
 

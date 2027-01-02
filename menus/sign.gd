@@ -26,6 +26,8 @@ var _group: String = ""
 var _keys: Array[Button] = []
 var _only_group: bool = false
 var _waiting: bool = false
+## True once you move the outline yourself. Then Enter and Space press what it's on, instead of finishing or spacing.
+var _walking: bool = false
 
 
 func _ready() -> void:
@@ -51,6 +53,7 @@ func _ready() -> void:
 
 func opened() -> void:
 	_waiting = false
+	_walking = false
 	_group = Save.group
 	_only_group = start_at == "group"
 	_go_to(Step.GROUP if _group == "" or start_at == "group" else Step.NAME)
@@ -58,6 +61,8 @@ func opened() -> void:
 
 
 func step_back() -> bool:
+	if _waiting:
+		return true  # an answer is on its way, and it has to land on the step that asked
 	if _step == Step.TAKEN:
 		_go_to(Step.NAME)
 		return true
@@ -92,6 +97,7 @@ func _go_to(step: Step) -> void:
 
 func _show_typed() -> void:
 	%Typed.text = _typed + ("_" if _step != Step.TAKEN and _typed.length() < longest else "")
+	%SignBack.disabled = _waiting
 	%Done.disabled = _waiting or _typed.strip_edges().length() < (SHORTEST_GROUP if _step == Step.GROUP else 1)
 
 
@@ -180,6 +186,12 @@ func _key_at(at: Vector2) -> Button:
 
 
 func _on_real_key(event: InputEventKey) -> void:
+	for way: StringName in [&"ui_left", &"ui_right", &"ui_up", &"ui_down", &"ui_focus_next", &"ui_focus_prev"] as Array[StringName]:
+		if event.is_action(way):
+			_walking = true
+			return
+	if _walking and event.is_action("ui_accept"):
+		return
 	var letter: String = char(event.unicode).to_upper() if event.unicode > 31 else ""
 	if event.keycode == KEY_BACKSPACE:
 		_erase()
@@ -187,6 +199,7 @@ func _on_real_key(event: InputEventKey) -> void:
 		if not event.echo:
 			_done()
 	elif letter == " " or (letter != "" and LINES.any(func(line: String) -> bool: return letter in line)):
+		_walking = false
 		_type(letter)
 	else:
 		return

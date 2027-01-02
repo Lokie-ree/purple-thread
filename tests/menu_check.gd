@@ -8,6 +8,8 @@ func _ready() -> void:
 	await _leave()
 	await _walk_with_keys()
 	await _stray_palm()
+	await _new_grip()
+	await _notch()
 	await _settings()
 	finish("MENU")
 
@@ -16,6 +18,11 @@ func _send(event: InputEvent) -> void:
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 	await get_tree().process_frame
+
+
+## Touches arrive in window pixels.
+func _scale() -> Vector2:
+	return get_viewport().get_screen_transform().get_scale()
 
 
 func _touch(at: Vector2, finger: int = 0) -> void:
@@ -128,8 +135,8 @@ func _walk_with_keys() -> void:
 func _stray_palm() -> void:
 	await new_game()
 	await get_tree().process_frame
-	await _touch(Vector2(40.0, 770.0))
-	await _touch(Vector2(420.0, 300.0), 1)
+	await _touch(Vector2(10.0, 600.0) * _scale())
+	await _touch(Vector2(350.0, 330.0) * _scale(), 1)
 	expect(_top() == "Title", "a palm beside the buttons does nothing")
 
 
@@ -143,3 +150,37 @@ func _settings() -> void:
 	Save.load_all()
 	expect(Save.music == 3 and Save.effects == 0, "volumes are remembered")
 	expect(AudioServer.is_bus_mute(AudioServer.get_bus_index(Sfx.EFFECTS)), "and effects at 0 are silent")
+
+
+## Lift your thumb during a pause and put it down somewhere else. The bucket stays where it was.
+func _new_grip() -> void:
+	await new_game()
+	await confirm("keys")
+	await wait(0.6)
+	await _hold(100.0)
+	menus().pause()
+	await _hold(100.0, false)
+	menus().resume()
+	await _hold(300.0)
+	await wait(1.2)
+	var before: float = game.bucket.position.x
+	var drag := InputEventScreenDrag.new()
+	drag.position = Vector2(301.0, 600.0) * _scale()
+	await _send(drag)
+	await wait(0.3)
+	expect(absf(game.bucket.position.x - before) < 3.0, "a thumb that lands somewhere new after a pause doesn't throw the bucket (%.1f)" % (game.bucket.position.x - before))
+	await _hold(301.0, false)
+
+
+func _hold(x: float, down: bool = true) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.position = Vector2(x, 600.0) * _scale()
+	touch.pressed = down
+	await _send(touch)
+
+
+func _notch() -> void:
+	await new_game()
+	game.notch = 50.0
+	game.arranged.emit()
+	expect(menus().top().offset_top == 50.0 and (game.get_node("Hud") as Hud).offset.y == 50.0, "the score and the menus move down with a notch")

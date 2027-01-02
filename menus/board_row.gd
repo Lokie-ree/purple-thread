@@ -10,6 +10,7 @@ const MINE := Color("ffe9b0")
 
 static func make(place: int, player: Dictionary, mine: bool) -> BoardRow:
 	var row := BoardRow.new()
+	row.mouse_filter = Control.MOUSE_FILTER_PASS  # so a drag on a row reaches the list and scrolls it
 	row.theme_type_variation = &"MyRow" if mine else &"Row"
 	var line := HBoxContainer.new()
 	row.add_child(line)

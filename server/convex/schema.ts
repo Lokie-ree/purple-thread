@@ -12,7 +12,7 @@ export default defineSchema({
 		seconds: v.number(),
 		// When the score was set, so the first to reach a score stays on top in a tie.
 		at: v.number(),
-		// Random tokens, one for each device that plays under this name. They never leave the server.
+		// Random tokens, one for each device that plays under this name. The first one made it. They never leave the server.
 		devices: v.array(v.string()),
 	})
 		.index("by_group", ["group"])

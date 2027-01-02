@@ -67,7 +67,7 @@ func confirm(device: String) -> void:
 			"touch":
 				var touch := InputEventScreenTouch.new()
 				var on_top: Screen = menus().top()
-				touch.position = Vector2(225.0, 625.0) if on_top == null else middle_of(on_top.first)
+				touch.position = Vector2(180.0, 500.0) * get_viewport().get_screen_transform().get_scale() if on_top == null else middle_of(on_top.first)
 				touch.pressed = down
 				events.append(touch)
 			"keys":

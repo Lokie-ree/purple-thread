@@ -113,11 +113,11 @@ expect(before === 'LOADED suspended', `the sound is asleep before the first tap 
 await press.play(); // right where Play is about to be, which must not press it
 expect(await page.evaluate(() => window.gameAudio?.state === 'running'), 'the first tap wakes it');
 await page.screenshot({ path: `${shots}/3_title.png` });
+const both = (type, points) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([id, x, y]) => ({ id, x, y: height * y })) });
 if (doing('play')) {
 // A palm lands, rests and lifts while the thumb keeps steering. Only a real browser shows this: Godot's web build
 // measures a move from the wrong finger when two are down.
 // It runs before the game begins, because a blast shakes the picture and would spoil the measuring.
-const both = (type, points) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([id, x, y]) => ({ id, x, y: height * y })) });
 const steps = [];
 let from = await bucketAt();
 const settle = async () => { await page.waitForTimeout(400); const at = await bucketAt(); steps.push(Math.round(at - from)); from = at; };
@@ -196,6 +196,26 @@ if (doing('board') && real) {
 	expect(asked[0] === 'board:join', `the web build reaches the board over HTTP (${[...new Set(asked)]})`);
 	const rows = async () => (await (await fetch(`http://localhost:${board.address().port}/api/query`, { method: 'POST', body: JSON.stringify({ path: 'board:read', args: { group: 'PORCH' } }) })).json()).value.players.map((row) => row.name);
 	expect((await rows()).join() === 'FERN', `and the name typed on the glass is on it (${await rows()})`);
+	// The browser here has no share sheet, so the invite is copied instead.
+	await phone.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.evaluate(() => { navigator.share = undefined; });
+	await tapAt(180, tall - 124);
+	const invite = await page.evaluate(() => navigator.clipboard.readText());
+	expect(invite === `${address}?group=PORCH`, `an invite carries this page's address and the group (${invite})`);
+	await page.screenshot({ path: `${shots}/10_invited.png` });
+	// Twenty more people, and a drag up the list.
+	for (let i = 0; i < 20; i++) {
+		await fetch(`http://localhost:${board.address().port}/api/mutation`, { method: 'POST', body: JSON.stringify({ path: 'board:join', args: { group: 'PORCH', name: `FRIEND ${i}`, device: 'f'.repeat(32), itsMe: false, was: '', score: 1000 - i * 10, wave: 3, seconds: 20 } }) });
+	}
+	await page.waitForTimeout(6000);
+	const list = async () => (await page.screenshot({ scale: 'css', clip: { x: 20, y: 120, width: width - 40, height: 300 } })).toString('base64');
+	const still = await list();
+	await both('touchStart', [[0, 200, 0.3]]);
+	for (let y = 0.3; y < 0.65; y += 0.05) { await both('touchMove', [[0, 200, y]]); await page.waitForTimeout(30); }
+	await both('touchEnd', []);
+	await page.waitForTimeout(600);
+	await page.screenshot({ path: `${shots}/10_scrolled.png` });
+	expect((await list()) !== still, 'a drag on the rows scrolls a long board');
 	offline = true;
 	const before = asked.length;
 	await page.waitForTimeout(15000);

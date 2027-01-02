@@ -44,7 +44,8 @@ export const read = query({
 
 // Puts a nickname on a board. If the name is there already, the answer is "taken", and the game asks "Is that you?"
 // Saying yes sends itsMe. Anyone could say yes, which is fine among people who know each other, and it's how you
-// keep your name on a new phone. was is your old nickname, when you're changing it.
+// keep your name on a new phone. was is your old nickname, when you're changing it. Only the device that made a name can
+// move it, so saying yes to someone else's name can never take it off the board.
 export const join = mutation({
 	args: { group: v.string(), name: v.string(), device: v.string(), itsMe: v.boolean(), was: v.string(), ...run },
 	handler: async (ctx, { group, name, device, itsMe, was, score, wave, seconds }) => {
@@ -57,9 +58,12 @@ export const join = mutation({
 			return { status: "taken" as const, players: [] };
 		}
 		const before = was && was !== name ? await find(ctx, group, was) : null;
-		const mine = before?.devices.includes(device) ? before : null;
+		const mine = before?.devices[0] === device ? before : null;
 		if (there) {
-			await ctx.db.patch(there._id, { devices: [...there.devices.filter((other) => other !== device), device].slice(-MOST_DEVICES) });
+			if (!there.devices.includes(device)) {
+				const [maker, ...others] = there.devices;
+				await ctx.db.patch(there._id, { devices: [maker, ...others.slice(-(MOST_DEVICES - 2)), device] });
+			}
 			await keepBest(ctx, there, mine && mine.score > score ? mine : best);
 			if (mine) {
 				await ctx.db.delete(mine._id);

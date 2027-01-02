@@ -9,6 +9,12 @@ var _dragged: float = 0.0
 var _last_x: Dictionary[int, float] = {}
 
 
+func _ready() -> void:
+	# Keep following fingers while the game is paused. Otherwise a thumb that lifts and lands during a pause looks like
+	# one long slide.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 ## How far the thumb has moved sideways since the last time anyone asked.
 func take_drag() -> float:
 	var distance: float = _dragged

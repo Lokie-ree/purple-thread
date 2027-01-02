@@ -38,12 +38,21 @@ var _busy: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# An invite link puts you in its group. You still pick your own name.
-	var invite: String = tidy_group(Page.invited_to())
-	if invite.length() >= 3 and invite != Save.group:
+	accept_invite(Page.invited_to())
+	if Save.best_score > Save.sent:
+		sync.call_deferred()
+
+
+func accept_invite(typed: String) -> void:
+	var invite: String = tidy_group(typed)
+	if invite.length() < 3 or invite == Save.invite:
+		return
+	Save.invite = invite
+	if invite != Save.group:
 		Save.group = invite
 		Save.joined = false
 		Save.sent = -1
-		Save.store()
+	Save.store()
 
 
 ## Call with true when a board comes on screen, and false when it goes.
@@ -89,7 +98,9 @@ func sync() -> void:
 		_take(answer)
 		if mine > Save.sent:
 			Save.sent = mine
-			Save.store()
+		# The name was changed or taken down from somewhere else, so this device has to join again.
+		Save.joined = my_place() >= 0
+		Save.store()
 	changed.emit()
 
 

@@ -18,6 +18,8 @@ var effects: int = 8
 
 var nickname: String = ""
 var group: String = ""
+## The group code from the last invite link you opened, so opening the same link again doesn't undo a change.
+var invite: String = ""
 ## A random token that says "same device as before" to the board. It isn't tied to who you are.
 var device: String = ""
 ## True once the board has your name.
@@ -41,6 +43,7 @@ func load_all() -> void:
 	nickname = file.get_value("board", "nickname", "")
 	group = file.get_value("board", "group", "")
 	device = file.get_value("board", "device", "")
+	invite = file.get_value("board", "invite", "")
 	joined = file.get_value("board", "joined", false)
 	sent = file.get_value("board", "sent", -1)
 	if device.is_empty():
@@ -57,6 +60,7 @@ func store() -> void:
 	file.set_value("board", "nickname", nickname)
 	file.set_value("board", "group", group)
 	file.set_value("board", "device", device)
+	file.set_value("board", "invite", invite)
 	file.set_value("board", "joined", joined)
 	file.set_value("board", "sent", sent)
 	file.save(path)

@@ -28,7 +28,7 @@ func _ready() -> void:
 		screen.go.connect(open)
 	for button: Node in find_children("*", "BaseButton", true, false):
 		(button as BaseButton).pressed.connect(func() -> void: Sfx.play("press"))
-	get_viewport().size_changed.connect(_fit)
+	game.arranged.connect(_fit)
 	game.woke.connect(func() -> void: _only("Title"))
 	game.game_lost.connect(_on_lost)
 	Page.when_hidden(_on_leave)
@@ -63,8 +63,10 @@ func open(screen_name: String) -> void:
 	var screen := get_node(screen_name) as Screen
 	if not _stack.is_empty():
 		_stack[-1].closed()
-	if top() is SignScreen:
-		_stack.pop_back()  # once you've signed, going back skips it
+	# Signing up leads to the board, and a board that doesn't know you leads to signing up. Neither is a place to go
+	# back to from the other.
+	if top() is SignScreen or (top() != null and top().name == "Standings" and screen is SignScreen):
+		_stack.pop_back()
 	var at: int = _stack.find(screen)
 	if at >= 0:
 		_stack.resize(at)
@@ -115,6 +117,7 @@ func _on_lost(_score: int, _is_best: bool) -> void:
 func _quit() -> void:
 	get_tree().paused = false
 	game.leave()
+	Board.sync()
 	_only("Title")
 
 

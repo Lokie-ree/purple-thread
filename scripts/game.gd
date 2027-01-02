@@ -25,6 +25,8 @@ signal best_passed
 ## Back to the title, with no run going.
 signal left
 signal score_changed(score: int)
+## The screen changed size, and everything is in its new place.
+signal arranged
 
 enum State {
 	ASLEEP,  ## Waiting for the first tap, which only wakes the sound.
@@ -128,6 +130,7 @@ func _arrange() -> void:
 	for node: Node2D in [field, bomber, bucket]:
 		node.reset_physics_interpolation()
 	Page.say_where_bomb_is(((bomber_y() + drop_below) / view.y - 0.5) * 100.0)
+	arranged.emit()
 
 
 func bomber_y() -> float:

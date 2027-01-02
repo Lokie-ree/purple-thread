@@ -67,6 +67,14 @@ test("changing your name moves your score, but nobody can move yours", async () 
 	assert.deepEqual(await names("PORCH"), ["FERN 700", "MOSS 5"]);
 });
 
+test("saying 'that's me' to someone else's name can't take it off the board", async () => {
+	const { join, names } = setUp();
+	await join("PORCH", "FERN", PHONE, 700);
+	await join("PORCH", "FERN", LAPTOP, 5, { itsMe: true });
+	await join("PORCH", "MOSS", LAPTOP, 5, { was: "FERN" });
+	assert.deepEqual(await names("PORCH"), ["FERN 700", "MOSS 5"]);
+});
+
 test("moving onto a name that's already yours keeps the better of the two", async () => {
 	const { join, names } = setUp();
 	await join("PORCH", "FERN", PHONE, 700);
