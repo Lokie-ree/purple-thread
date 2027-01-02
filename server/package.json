@@ -1,0 +1,20 @@
+{
+  "name": "purple-thread-board",
+  "private": true,
+  "type": "module",
+  "description": "The leaderboard's server code. It runs on Convex.",
+  "scripts": {
+    "test": "node --test test/board.test.ts",
+    "stand-in": "node test/stand_in.ts",
+    "check": "tsc",
+    "deploy": "convex deploy"
+  },
+  "dependencies": {
+    "convex": "^1.52.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "convex-test": "^0.0.76",
+    "typescript": "^7.1.2"
+  }
+}

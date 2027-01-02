@@ -4,6 +4,19 @@ Newest first. Don't re-open a logged decision unless Randall asks. Calls by Clau
 
 | Date | Decision | Why | Decided by |
 | --- | --- | --- | --- |
+| 2027-01-02 | **Gate 2 starts.** Three-letter arcade initials are out | People should be recognized by their nicknames, and three letters won't do that | Randall |
+| 2027-01-02 | Nicknames are up to 12 letters, in capitals, and each group's are its own. Groups are codes of 3 to 12 letters that anyone can make up | Long enough to be someone, short enough for a phone. Capitals keep the board tidy and the keyboard simple | Claude, to confirm at the gate |
+| 2027-01-02 | If a name is taken, the game asks "Is it you, on another device?" and takes your word for it | No accounts, so nothing else can tell. It's how you keep your name on a new phone, and how an iPhone's home screen copy gets its best back. A score can only go up, and only the device that made a name can move it, so the worst a prank can do is raise a score | Claude, to confirm at the gate |
+| 2027-01-02 | You can change your name or group in Settings. Your score follows a new name, and stays behind in an old group | Typos happen | Claude, to confirm at the gate |
+| 2027-01-02 | The game has its own letters to tap, not the phone's keyboard | A game on one canvas can't count on the phone's keyboard opening. It also lets a controller sign up | Claude, to confirm at the gate |
+| 2027-01-02 | You can play before you sign up. The end screen offers the board | Nothing should stand between a new player and the first bomb | Claude, to confirm at the gate |
+| 2027-01-02 | An invite link carries the group code | Typing a code is the part people would get wrong | Claude, to confirm at the gate |
+| 2027-01-02 | The board is asked again every 4 seconds while it's on screen, then less and less often | It feels live without staying connected, and a phone left on the table stops asking much | Claude, to confirm at the gate |
+| 2027-01-02 | A lap opens gentler than the last one closed and closes harder than any before. Lap 1 is the same as in gate 1 | Numbered levels need a rise and a rest. Falls still reach 0.8 seconds at the end of lap 3 | Claude, to confirm at the gate |
+| 2027-01-02 | A miss sends you back two levels, as before, but never into the lap before | The lap before ended faster than this one starts, so going back would be harder | Claude, to confirm at the gate |
+| 2027-01-02 | The end screen has a big Play again button. A tap anywhere no longer starts a game | There's something to read there now, and a stray tap shouldn't skip it. The button sits under your thumb | Claude, to confirm at the gate |
+| 2027-01-02 | Resume waits 0.8 seconds before the bombs move | Your thumb needs to get back to the glass | Claude, to confirm at the gate |
+| 2027-01-02 | Ending a run early still keeps its score if it's your best | You earned it | Claude, to confirm at the gate |
 | 2027-01-01 | **Gate 1 passes,** first playtest, nothing to fix. The build is live at https://purple-thread.vercel.app | "It made me SMILE... an easy pass for me." See [PLAYTESTS.md](PLAYTESTS.md) | Randall |
 | 2027-01-01 | Keep the slide (thumb gain 1.4) and how fast the level gets hard, with no tune rounds | Both were in the build that passed | Claude, from the pass |
 | 2027-01-01 | If a bomb looks like it touches the rim, it counts | "That touched!" shouldn't be an argument | Claude, kept at the gate 1 pass |

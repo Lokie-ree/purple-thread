@@ -1,2 +1,4 @@
 .godot/
 export/
+server/node_modules/
+server/.env*

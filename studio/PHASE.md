@@ -1,21 +1,30 @@
 # Purple Thread: current phase
 
-**Phase:** 2 of 5, Core slice. Next is gate 2 of 5 in the Brief, Full game. Not started
+**Phase:** gate 2 of 5, Full game
 **Playtests used:** 0 of 2
 **Gate to pass:** Randall plays it and says "pass". Only then does `gate-2` merge to `main`.
 **Rule:** only what's on this list. New ideas go to the parking lot in the [Game Brief](../GAME_BRIEF.md).
 
 ## This phase's list
-The lead thread writes it from the Brief's gate 2 row: eight looping levels, title, pause, settings, end screen with a saved best, and the live leaderboard. A small leaderboard test on a real phone comes before the full board.
+- [x] Eight levels that loop into faster laps
+- [x] Title, pause, and settings with separate music and effects volume
+- [x] End screen with a best saved on the device, and Play again
+- [x] New best: a sound, rings, and words on screen
+- [x] Leaderboard: group code, nickname, live rows, offline, and its server code
+- [ ] The server on Convex, and one call to it from a real phone
+- [x] A separate review of the new code. It found 12 problems, and all 12 are fixed
+- [ ] A short code tour
+- [ ] The web build on the preview link
 
-## Start here
-- Branch `gate-2` from `main`. Vercel gives it its own preview link. Branches that start with `claude/` get none.
-- https://purple-thread.vercel.app is live. It changes only when a gate passes.
-- `levels/level_1.tres` speeds up every wave and never ends. Gate 2 splits it into levels and laps. A miss drops the pace back two waves.
-- `game.gd` starts in `ASLEEP`, then `READY`. The title screen takes their place. The first tap still has to wake the sound.
-- Any finger or palm that lands counts as a tap (`scripts/touch.gd`), so menus and the pause button need to cope with a stray one.
-- Leaving the game doesn't pause it yet. The Brief tests that at gate 2.
-- Ask at the playtest what gate 1 left open, listed in [PLAYTESTS.md](PLAYTESTS.md).
+## The Brief's rules to test at this gate
+| Rule | Tested by | Result |
+| --- | --- | --- |
+| Every miss was catchable, for three laps | `catch_check` | Passed on all three inputs |
+| There is always one more level | `catch_check`, 24 waves | Passed |
+| The game plays offline | `board_check`, `phone_check` | Passed. Airplane mode on a real phone still to do |
+| Groups stay separate | `npm test` in `server/` | Passed |
+| Leaving freezes the run and its sound | `phone_check`, `menu_check` | Passed. A real locked phone still to do |
+| Never depends on where it's hosted, and can send and read a score | `phone_check`, from a subfolder | Passed with a stand-in for Convex |
 
 ## Tune rounds (2 per target, then keep, cut or park)
 | Target | Rounds used | Status |
@@ -27,13 +36,14 @@ The lead thread writes it from the Brief's gate 2 row: eight looping levels, tit
 | Godot concept | Planned for | Seen working in |
 | --- | --- | --- |
 | Audio buses | Gate 1 | `default_bus_layout.tres`, `scripts/sfx.gd` |
-| Menus, pause, settings | Gate 2 | |
-| Calling an online service | Gate 2 | |
+| Menus, pause, settings | Gate 2 | `menus/` |
+| Calling an online service | Gate 2 | `scripts/board.gd` |
 | Effects and polish | Gate 3 | |
 | Live data in play | Gate 4 | |
 
 ## To show at the gate
 - The calls marked "to confirm at the gate" in [DECISIONS.md](DECISIONS.md)
+- Ask what gate 1 left open, listed in [PLAYTESTS.md](PLAYTESTS.md)
 
 ## Passed gates
 - **Brief:** approved by Randall 2027-01-01

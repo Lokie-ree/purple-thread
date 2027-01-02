@@ -12,14 +12,16 @@ Tiny 2D Godot arcade game: slide a bucket, catch the falling bombs. The design s
 - If an expression's type can't be inferred (dynamic node access), use an explicit type instead of `:=`.
 
 ## Input: touch, keyboard, and controller, always
-- Gameplay reads **named actions** from the Input Map (Project Settings > Input Map), never raw keys or buttons. Touch is handled in one place, `scripts/touch.gd`: a tap becomes `confirm`, and a drag becomes a distance that only the bucket asks for.
+- Gameplay reads **named actions** from the Input Map (Project Settings > Input Map), never raw keys or buttons. Touch is handled in one place, `scripts/touch.gd`: the first tap becomes `confirm`, and a drag becomes a distance that only the bucket asks for.
 
 | Action | Touch | Keyboard | Controller |
 | --- | --- | --- | --- |
 | `slide_left`, `slide_right` | Drag anywhere | A/D, arrow keys | Left stick, D-pad |
-| `confirm` (begin, go again) | Tap | Enter, Space | A / Cross |
+| `confirm` (wakes the sound on a phone) | Tap | Enter, Space | A / Cross |
+| `pause` | Small target in the top right corner | Esc | Start / Options |
+| `ui_accept`, `ui_cancel` and the arrows (menus) | Tap a button | Enter or Space, Esc, arrow keys | A, B, D-pad or stick |
 
-- Pause comes at gate 2, with the rest of the menus.
+- Menus are ordinary Godot buttons, so a stray palm beside them does nothing. `ui_accept` and `ui_cancel` are overridden in the Input Map, because Godot 4.7 leaves A and B out of them.
 - Every input has the same top speed. `slide_check` measures it.
 - A new action needs all three in the same change. A change that adds or alters input isn't done until it's been checked on all three.
 
@@ -29,13 +31,17 @@ Tiny 2D Godot arcade game: slide a bucket, catch the falling bombs. The design s
 - Change values in the scene or the Inspector. Change script defaults only when the new value should apply everywhere.
 
 ## Project conventions
-- Scripts live in `scripts/`, scenes in `scenes/`, and the level's numbers in `levels/`. The game opens on `scenes/main.tscn`.
+- Scripts live in `scripts/`, scenes in `scenes/`, menu screens in `menus/`, how the game gets harder in `levels/climb.tres`, and the leaderboard's server in `server/`. The game opens on `scenes/main.tscn`.
 - `scripts/game.gd` is the referee. It moves the bucket, the bomber and the bombs in a fixed order, decides what counts as a catch, and sends signals (`caught`, `chain_started`, `bomb_blew`...). `scripts/feel.gd` listens and does every burst, shake and sound, so feel work never touches the rules.
-- **The fairness rule:** every bomb in a wave has the same fall time, and the bomber is never faster than the bucket. `LevelData` holds the numbers and `catch_check` proves it.
+- The game counts waves and never stops. `Climb` turns a wave into a lap and a level: wave 11 is lap 2, level 3.
+- **Menus:** `menus/menus.gd` is the router. It shows one `Screen` at a time and remembers the way back. Screens only send signals (`play`, `go`, `back`...). `menus.gd` is also the only script that pauses.
+- **Leaderboard:** `scripts/board.gd` is the only script that goes online, over plain HTTP. The game never waits for it. The address is `purple_thread/board/address` in Project Settings, and empty means no board. `server/convex/board.ts` is everything that runs on Convex. Its deploy key lives in the cloud environment, never in the repo.
+- Every line of JavaScript the game runs is in `scripts/page.gd`. The page's own code is in `export_presets.cfg`.
+- **The fairness rule:** every bomb in a wave has the same fall time, and the bomber is never faster than the bucket. `Climb` holds the numbers and `catch_check` proves it.
 - Positions are inside `Field`, the upright play area. It is always 360 wide and as tall as the screen. Fall time is in seconds, so a taller phone is not an easier game.
 - Never use a drag event's `relative`. With two fingers down, Godot's web build can measure it from the wrong finger. `scripts/touch.gd` keeps each finger's last place instead, and `phone_check` tests it in a real browser.
 - The clock counts fixed steps, 120 a second, never screen frames.
-- Autoloads: `Touch` (fingers) and `Sfx` (every sound, by name, made in code by `scripts/tone.gd`).
+- Autoloads: `Touch` (fingers), `Save` (what this device remembers), `Board` (the leaderboard) and `Sfx` (every sound, by name, made in code by `scripts/tone.gd`).
 - Sound goes through two audio buses, `Music` and `Effects`, in `default_bus_layout.tres`. Every new sound picks one. Don't put bus effects such as reverb on them: the web build plays sounds as samples, which skip bus effects.
 - Purple belongs only to what you catch: the bomb, its thread and its blast.
 - The web build lives in `web/`, committed so Vercel can serve it. Only the lead thread exports it, once per playtest: `godot --headless --path . --export-release "Web" web/index.html`
@@ -64,12 +70,25 @@ godot --headless --fixed-fps 120 --path . res://tests/slide_check.tscn
 | `catch_check` | The level's numbers, the bucket, the bomber or a bomb | `CATCH CHECK PASSED` |
 | `loop_check` (misses, buckets, losing, going again) | `scripts/game.gd` | `LOOP CHECK PASSED` |
 | `sound_check` | `scripts/sfx.gd` or the audio buses | `SOUND CHECK PASSED` |
+| `menu_check` | Anything in `menus/`, or pausing | `MENU CHECK PASSED` |
+| `board_check` | `scripts/board.gd`, `menus/sign.gd` or `server/` | `BOARD CHECK PASSED` |
+
+`board_check` needs a stand-in for Convex, which runs the real server code on this computer. Start it first, and leave out `--fixed-fps`, because that makes every wait for an answer run out at once:
+
+```
+cd server && npm ci && npm test && npm run check
+node test/stand_in.ts 8799
+```
+
+No check ever reaches the real board.
 
 `catch_check` plays two bomber paths on each input, about a minute each. Add `-- touch`, `-- keys` or `-- stick` to run one part, and run the three at once.
 
 `players_report` isn't a pass or fail. It plays whole runs with a clumsy, a steady and a sharp scripted player, and prints how long each lasts.
 
-After an export, `node tests/phone_check.mjs` plays the web build in a phone-sized browser, from a subfolder. It fails if a tap, a drag, losing or going again stops working.
+After an export, `node tests/phone_check.mjs` plays the web build in a phone-sized browser, from a subfolder. It fails if a tap, a drag, pausing, leaving, losing, the volumes or signing up stops working. Its board is the stand-in too, and it skips that part while the address is empty.
+
+`tests/look.tscn` takes a picture of every screen. The top of `tests/look.gd` says how.
 
 ## Studio rules (how we work)
 Randall is the **Director** and makes every creative call. Claude works in three named hats and says which one is talking:

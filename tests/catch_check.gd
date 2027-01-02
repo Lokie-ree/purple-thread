@@ -22,15 +22,20 @@ func _ready() -> void:
 
 
 func _read_numbers() -> void:
-	var level: LevelData = game.level
+	var climb: Climb = game.climb
 	var lap: float = 0.0
-	for wave: int in range(1, 9):
-		lap += (level.bombs(wave) - 1) * level.gap(wave) + level.fall_time(wave) + game.breath
-	print("  first 8 waves: %.0f s. Fall time %.2f s, then %.2f at wave 8, %.2f at wave 24" % [lap, level.fall_time(1), level.fall_time(8), level.fall_time(24)])
-	expect(absf(lap - 60.0) < 10.0, "the first 8 waves take about a minute")
-	expect(absf(level.fall_time(24) - 0.8) < 0.03, "the wall falls in about 0.8 s")
-	var slower: bool = range(1, 200).all(func(wave: int) -> bool: return level.bomber_speed(wave) < game.bucket.top_speed)
+	for wave: int in range(1, climb.levels + 1):
+		lap += (climb.bombs(wave) - 1) * climb.gap(wave) + climb.fall_time(wave) + game.breath
+	print("  lap 1: %.0f s. Fall time %.2f s, then %.2f at wave 8, %.2f at wave 24" % [lap, climb.fall_time(1), climb.fall_time(8), climb.fall_time(24)])
+	expect(absf(lap - 60.0) < 10.0, "the first lap takes about a minute")
+	expect(absf(climb.fall_time(24) - 0.8) < 0.03, "the wall falls in about 0.8 s")
+	var slower: bool = range(1, 200).all(func(wave: int) -> bool: return climb.bomber_speed(wave) < game.bucket.top_speed)
 	expect(slower, "the bomber is slower than the bucket on every wave up to 200")
+	expect(climb.level_of(8) == 8 and climb.level_of(9) == 1 and climb.lap_of(8) == 1 and climb.lap_of(9) == 2, "level 8 is followed by lap 2, level 1")
+	for done: int in range(1, 6):
+		var opens: int = done * climb.levels + 1
+		expect(climb.fall_time(opens) > climb.fall_time(opens - 1) * 0.85 and climb.bombs(opens) < climb.bombs(opens - 1), "lap %d opens with fewer bombs: %.2f s to fall, after %.2f" % [done + 1, climb.fall_time(opens), climb.fall_time(opens - 1)])
+		expect(climb.fall_time(opens + 7) <= climb.fall_time(opens - 1), "and ends at least as fast as the lap before, %.2f s" % climb.fall_time(opens + 7))
 
 
 func _play(device: String, waves: int, seed_number: int) -> void:

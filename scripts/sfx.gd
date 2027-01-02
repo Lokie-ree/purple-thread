@@ -26,7 +26,12 @@ signal played(sound: String)
 @export var cleared_db: float = -11.0
 @export var lost_db: float = -6.0
 @export var begin_db: float = -10.0
+@export var press_db: float = -14.0
+@export var new_best_db: float = -5.0
+@export var lap_db: float = -8.0
 @export var beat_db: float = -9.0
+## How loud a slider at 10 is, where 1 is how the sounds were mixed. At 8, where sliders start, it sounds as mixed.
+@export var loudest: float = 1.25
 @export_group("Sizzle")
 ## How loud the fuse is as a bomb leaves his hands, and when it reaches you.
 @export var far_sizzle_db: float = -32.0
@@ -52,6 +57,9 @@ func _ready() -> void:
 	_add("cleared", EFFECTS, Tone.tune([523.0, 784.0] as Array[float], 0.35, 0.09), cleared_db)
 	_add("lost", EFFECTS, Tone.tune([392.0, 311.0, 262.0, 196.0] as Array[float], 0.6, 0.14), lost_db)
 	_add("begin", EFFECTS, Tone.tune([392.0, 523.0] as Array[float], 0.3, 0.08), begin_db)
+	_add("press", EFFECTS, Tone.blip(620.0, 700.0, 0.07), press_db)
+	_add("new_best", EFFECTS, Tone.sparkle([659.0, 784.0, 988.0, 1319.0, 1568.0] as Array[float], 0.6, 0.07, 2, 0.22, 0.45), new_best_db)
+	_add("lap", EFFECTS, Tone.tune([523.0, 659.0, 784.0, 1047.0] as Array[float], 0.45, 0.09), lap_db)
 	# Grit on top of the low note, because a phone's tiny speaker can't play the low part.
 	_add("beat", MUSIC, Tone.thud(170.0, 95.0, 0.14, 700.0, 0.3), beat_db)
 	_add("off_beat", MUSIC, Tone.thud(125.0, 75.0, 0.14, 600.0, 0.3), beat_db)
@@ -59,6 +67,18 @@ func _ready() -> void:
 	_sizzle.stream = Tone.sizzle()
 	_sizzle.bus = EFFECTS
 	add_child(_sizzle)
+	# Menus make sounds too, and they're open while the game is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_volume(MUSIC, Save.music)
+	set_volume(EFFECTS, Save.effects)
+
+
+## Turns a whole bus up or down, from 0 to 10. Decibels aren't a straight line, so linear_to_db does the math: half as
+## tall a wave is 6 decibels less.
+func set_volume(bus: StringName, notch: int) -> void:
+	var index: int = AudioServer.get_bus_index(bus)
+	AudioServer.set_bus_mute(index, notch == 0)
+	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(notch / 10.0, 0.01) * loudest))
 
 
 func play(sound: String) -> void:
@@ -90,6 +110,9 @@ func sizzle(closeness: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if get_tree().paused:
+		_sizzle.stop()
+		return
 	if _beat_gap <= 0.0:
 		return
 	_beat_in -= delta
@@ -99,10 +122,10 @@ func _process(delta: float) -> void:
 		_off_beat = not _off_beat
 
 
-func _notification(what: int) -> void:
-	# A browser stops the game when you switch away, but not a looping sound.
-	if (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT) and _sizzle != null:
-		_sizzle.stop()
+## Stops the one sound that loops. A browser stops the game when you leave, but not a loop, so this can't wait for
+## the next frame.
+func hush() -> void:
+	_sizzle.stop()
 
 
 func _add(sound: String, bus: StringName, stream: AudioStreamWAV, volume_db: float, pitch: float = 1.0) -> void:

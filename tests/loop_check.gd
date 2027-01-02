@@ -1,6 +1,9 @@
 extends Check
 ## Missing, the chain, three buckets, losing, going again, and earning a bucket back.
 
+## The end screen ignores presses for this long.
+const GUARD: float = 0.35
+
 var _log: Array[String] = []
 
 
@@ -11,6 +14,8 @@ func _ready() -> void:
 	await _earn_a_bucket()
 	await _late_save()
 	await _first_tap()
+	await _miss_in_lap_two()
+	await _best()
 	finish("LOOP")
 
 
@@ -48,10 +53,10 @@ func _lose_and_go_again(device: String) -> void:
 	expect(game.bucket.count == 0, "%s: the third miss ends the game" % device)
 	await confirm(device)
 	expect(game.state == Game.State.OVER, "%s: a stray press right after losing doesn't skip the score" % device)
-	await wait(game.over_guard)
+	await wait(GUARD)
 	await confirm(device)
 	expect(game.state != Game.State.OVER and game.bucket.count == 3 and game.score == 0, "%s: one press starts again with three buckets" % device)
-	seconds += game.over_guard + 4.0 / 120.0 + await _until(func() -> bool: return not game.falling().is_empty())
+	seconds += GUARD + 4.0 / 120.0 + await _until(func() -> bool: return not game.falling().is_empty())
 	expect(seconds <= 2.0, "%s: %.2f s from the last loss to the next bomb (2 at most)" % [device, seconds])
 
 
@@ -108,7 +113,8 @@ func _first_tap() -> void:
 	game.add_child(robot)
 	robot.set_physics_process(false)
 	await wait(0.1)
-	game.state = Game.State.ASLEEP  # putting its thumb down was a tap
+	game.state = Game.State.ASLEEP
+	menus()._only("Title")
 	robot._drag(60.0)
 	robot.let_go()
 	await confirm("touch")
@@ -117,3 +123,29 @@ func _first_tap() -> void:
 	expect(game.state == Game.State.READY, "on a phone, the first tap only wakes the sound")
 	await confirm("touch")
 	expect(game.state == Game.State.BREATH, "and the second one begins")
+
+
+## A miss sends you back two levels, but never into the lap before, which was faster.
+func _miss_in_lap_two() -> void:
+	for at: Array in [[6, 4], [1, 1], [12, 10], [10, 9], [9, 9]]:
+		expect(game.climb.after_miss(at[0], game.ease_back) == at[1], "a miss on %s goes back to %s" % [Words.level(at[0]), Words.level(at[1])])
+
+
+## The best is kept, passing it is news once, and leaving early still counts.
+func _best() -> void:
+	await new_game()
+	Save.best_score = 0
+	var passed: Array[int] = [0]
+	game.best_passed.connect(func() -> void: passed[0] += 1)
+	for run: int in 2:
+		await confirm("keys")
+		await _until(func() -> bool:
+			var list: Array[Bomb] = game.falling()
+			if not list.is_empty():
+				game.bucket.put_at(list[0].position.x)
+			return game.score >= 30 * (run + 1))
+		game.leave()
+		menus()._only("Title")
+		expect(Save.best_score == game.score and passed[0] == run, "run %d: the best is %d, and passing the old one was news %d times" % [run + 1, Save.best_score, passed[0]])
+	Save.load_all()
+	expect(Save.best_score == game.score and Save.best_wave == 1 and Save.best_seconds > 0, "and it's still there after closing the game")
